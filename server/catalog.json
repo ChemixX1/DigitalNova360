@@ -1,0 +1,417 @@
+[
+  {
+    "id": "netflix-personal-4k-premium",
+    "name": "Netflix Premium 4K",
+    "category": "Streaming",
+    "art": "netflix",
+    "sales": 75,
+    "description": "Disfruta películas y series en 4K en un dispositivo compatible y elige la duración de tu acceso personal",
+    "renew": true,
+    "plans": [
+      {
+        "price": 428,
+        "label": "1 dispositivo",
+        "days": 30,
+        "stock": 2
+      },
+      {
+        "price": 714,
+        "label": "1 dispositivo",
+        "days": 60,
+        "stock": 0
+      }
+    ]
+  },
+  {
+    "id": "spotify",
+    "name": "Spotify Premium",
+    "category": "Música",
+    "art": "spotify",
+    "sales": 13,
+    "description": "Escucha tu música sin interrupciones con una activación coordinada por el equipo de la tienda",
+    "renew": false,
+    "plans": [
+      {
+        "price": 342,
+        "label": "Premium",
+        "days": 0,
+        "stock": null
+      }
+    ]
+  },
+  {
+    "id": "chat-gpt-plus",
+    "name": "ChatGPT Plus",
+    "category": "IA",
+    "art": "gpt",
+    "sales": 119,
+    "description": "Elige entre una cuenta personal o compartida para tus proyectos con IA e incluye soporte de activación durante el proceso",
+    "renew": false,
+    "plans": [
+      {
+        "price": 428,
+        "label": "Plan compartido para 1 dispositivo",
+        "days": 25,
+        "stock": null
+      },
+      {
+        "price": 714,
+        "label": "Plan compartido para 2 dispositivos",
+        "days": 25,
+        "stock": null
+      },
+      {
+        "price": 1571,
+        "label": "Cuenta personal",
+        "days": 25,
+        "stock": null
+      }
+    ]
+  },
+  {
+    "id": "cap-cup-1-celular",
+    "name": "CapCut Pro para móvil",
+    "category": "Edición y diseño",
+    "art": "capcut",
+    "sales": 396,
+    "description": "Edita en Android o iPhone con acceso por correo y conserva tus proyectos en el dispositivo",
+    "renew": true,
+    "plans": [
+      {
+        "price": 428,
+        "label": "1 celular",
+        "days": 30,
+        "stock": 1
+      },
+      {
+        "price": 140,
+        "label": "1 celular",
+        "days": 6,
+        "stock": 0
+      }
+    ]
+  },
+  {
+    "id": "disney-7espn",
+    "name": "Disney+",
+    "category": "Streaming",
+    "art": "disney",
+    "sales": 34,
+    "description": "Series, películas y entretenimiento para disfrutar en tu pantalla",
+    "renew": false,
+    "plans": [
+      {
+        "price": 285,
+        "label": "Disney+",
+        "days": 0,
+        "stock": 6
+      }
+    ]
+  },
+  {
+    "id": "canva-pro",
+    "name": "Canva Pro EDU",
+    "category": "Edición y diseño",
+    "art": "canva",
+    "sales": 72,
+    "description": "Crea presentaciones, edita fotos y diseña publicaciones para redes y consulta los requisitos de acceso educativo",
+    "renew": false,
+    "plans": [
+      {
+        "price": 100,
+        "label": "Educación",
+        "days": 0,
+        "stock": null
+      }
+    ]
+  },
+  {
+    "id": "edita-como-un-pro",
+    "name": "Edita como un pro con Shadia",
+    "category": "Cursos",
+    "art": "edit",
+    "sales": 0,
+    "description": "En el taller de Shadia Chamie para emprendedores aprenderás a transformar tus grabaciones en videos que capten la atención desde el primer segundo",
+    "renew": false,
+    "plans": [
+      {
+        "price": 285,
+        "label": "Acceso al curso",
+        "days": 365,
+        "stock": null
+      }
+    ]
+  },
+  {
+    "id": "prime-video",
+    "name": "Prime Video",
+    "category": "Streaming",
+    "art": "prime",
+    "sales": 26,
+    "description": "Explora series originales y películas desde tus dispositivos compatibles",
+    "renew": false,
+    "plans": [
+      {
+        "price": 200,
+        "label": "Prime Video",
+        "days": 0,
+        "stock": 5
+      }
+    ]
+  },
+  {
+    "id": "cap-cut-pro-cuenta-personal",
+    "name": "CapCut Pro personal",
+    "category": "Edición y diseño",
+    "art": "capcut",
+    "sales": 78,
+    "description": "Trabaja en tus videos con un acceso personal y herramientas avanzadas de edición",
+    "renew": false,
+    "plans": [
+      {
+        "price": 714,
+        "label": "Cuenta personal",
+        "days": 0,
+        "stock": null
+      }
+    ]
+  },
+  {
+    "id": "hbo-max",
+    "name": "HBO Max",
+    "category": "Streaming",
+    "art": "max",
+    "sales": 17,
+    "description": "Series, cine y documentales para ver a tu ritmo",
+    "renew": false,
+    "plans": [
+      {
+        "price": 228,
+        "label": "HBO Max",
+        "days": 0,
+        "stock": 2
+      }
+    ]
+  },
+  {
+    "id": "youtube-premiun",
+    "name": "YouTube Premium",
+    "category": "Música",
+    "art": "youtube",
+    "sales": 5,
+    "description": "Videos y música con reproducción en segundo plano en equipos compatibles",
+    "renew": false,
+    "plans": [
+      {
+        "price": 315,
+        "label": "Premium",
+        "days": 0,
+        "stock": null
+      }
+    ]
+  },
+  {
+    "id": "crunchyroll",
+    "name": "Crunchyroll",
+    "category": "Streaming",
+    "art": "crunchy",
+    "sales": 6,
+    "description": "Explora estrenos y clásicos del anime",
+    "renew": false,
+    "plans": [
+      {
+        "price": 171,
+        "label": "Crunchyroll",
+        "days": 0,
+        "stock": 3
+      }
+    ]
+  },
+  {
+    "id": "dgo-tv",
+    "name": "DGO TV",
+    "category": "Streaming",
+    "art": "dgo",
+    "sales": 1,
+    "description": "Televisión en vivo y contenidos de streaming en una sola plataforma",
+    "renew": false,
+    "plans": [
+      {
+        "price": 571,
+        "label": "DGO TV",
+        "days": 0,
+        "stock": null
+      }
+    ]
+  },
+  {
+    "id": "mega-pack-de-recursos-para-edicion-de-video",
+    "name": "Recursos para edición de video",
+    "category": "Recursos",
+    "art": "pack",
+    "sales": 0,
+    "description": "Pack de recursos para darle carácter a tus videos y agilizar el montaje",
+    "renew": false,
+    "plans": [
+      {
+        "price": 228,
+        "label": "Pack digital",
+        "days": 0,
+        "stock": null
+      }
+    ]
+  },
+  {
+    "id": "cap-cut-pro-pc-o-laptop",
+    "name": "CapCut Pro para computadora",
+    "category": "Edición y diseño",
+    "art": "capcut",
+    "sales": 256,
+    "description": "Edita videos con la versión de escritorio de CapCut",
+    "renew": false,
+    "plans": [
+      {
+        "price": 199,
+        "label": "Computadora",
+        "days": 0,
+        "stock": 0
+      }
+    ]
+  },
+  {
+    "id": "curso-de-edicion-de-video-pro-con-capcut-carles-trujillo",
+    "name": "CapCut Pro con Carles Trujillo",
+    "category": "Cursos",
+    "art": "cutcourse",
+    "sales": 0,
+    "description": "Aprende a editar y publicar videos cortos para redes sociales con CapCut",
+    "renew": false,
+    "plans": [
+      {
+        "price": 285,
+        "label": "Curso digital",
+        "days": 0,
+        "stock": null
+      }
+    ]
+  },
+  {
+    "id": "curso-de-edicion-de-video-en-capcut-pc-david-osorio",
+    "name": "CapCut PC con David Osorio",
+    "category": "Cursos",
+    "art": "pc",
+    "sales": 0,
+    "description": "Practica el montaje, el ritmo de los cortes y la edición desde tu computadora",
+    "renew": false,
+    "plans": [
+      {
+        "price": 428,
+        "label": "Curso digital",
+        "days": 0,
+        "stock": null
+      }
+    ]
+  },
+  {
+    "id": "curso-de-canva-diseno-creatividad-e-inteligencia-artificial",
+    "name": "Canva, diseño e IA",
+    "category": "Cursos",
+    "art": "design",
+    "sales": 0,
+    "description": "Aprende a crear composiciones desde cero y experimenta con herramientas de inteligencia artificial en Canva",
+    "renew": false,
+    "plans": [
+      {
+        "price": 285,
+        "label": "Curso digital",
+        "days": 0,
+        "stock": null
+      }
+    ]
+  },
+  {
+    "id": "crea-tu-primera-tienda-online-desde-cero",
+    "name": "Tu primera tienda online",
+    "category": "Cursos",
+    "art": "shop",
+    "sales": 0,
+    "description": "Aprende los pasos para abrir una tienda digital y presentar tus primeros productos",
+    "renew": false,
+    "plans": [
+      {
+        "price": 0,
+        "label": "Curso digital",
+        "days": 0,
+        "stock": 0
+      }
+    ]
+  },
+  {
+    "id": "descubre-el-mundo-de-los-productos-digitales-con-hotmart-e-ia",
+    "name": "Hotmart e inteligencia artificial",
+    "category": "Cursos",
+    "art": "hotmart",
+    "sales": 0,
+    "description": "Descubre el marketing digital, la automatización y la publicidad para vender productos digitales",
+    "renew": false,
+    "plans": [
+      {
+        "price": 0,
+        "label": "Curso digital",
+        "days": 0,
+        "stock": null
+      }
+    ]
+  },
+  {
+    "id": "meta-ads-claude-publicidad-con-ai",
+    "name": "Meta Ads y Claude",
+    "category": "Cursos",
+    "art": "ads",
+    "sales": 0,
+    "description": "Explora cómo planificar anuncios y campañas con ayuda de Claude",
+    "renew": false,
+    "plans": [
+      {
+        "price": 0,
+        "label": "Curso digital",
+        "days": 0,
+        "stock": null
+      }
+    ]
+  },
+  {
+    "id": "crea-tu-propio-influencer-digital-con-inteligencia-artificial",
+    "name": "Crea un influencer con IA",
+    "category": "Cursos",
+    "art": "avatar",
+    "sales": 0,
+    "description": "Diseña personajes virtuales y crea contenido para tus redes con herramientas de IA",
+    "renew": false,
+    "plans": [
+      {
+        "price": 0,
+        "label": "Curso digital",
+        "days": 0,
+        "stock": null
+      }
+    ]
+  },
+  {
+    "id": "aprende-a-monetizar-tus-redes-sociales-con-inteligencia-artificial",
+    "name": "Monetiza tus redes con IA",
+    "category": "Cursos",
+    "art": "social",
+    "sales": 0,
+    "description": "Crea contenido para YouTube, TikTok y Facebook sin necesidad de aparecer ante la cámara",
+    "renew": false,
+    "plans": [
+      {
+        "price": 0,
+        "label": "Curso digital",
+        "days": 0,
+        "stock": null
+      }
+    ]
+  }
+]
