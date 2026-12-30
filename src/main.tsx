@@ -1,496 +1,349 @@
-import { createRoot } from "react-dom/client";
 import {
+  Component,
   lazy,
+  StrictMode,
   Suspense,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
-import {
-  Bell,
-  ChevronDown,
-  Heart,
-  Menu,
-  MessageCircle,
-  Search,
-  ShoppingBag,
-  Store as Shop,
-  UserRound,
-  Wallet,
-  ArrowUpRight,
-  Compass,
-  Moon,
-  Sun,
-} from "lucide-react";
-import {
-  AppContext,
-  formatAd,
-  tidy,
-  api,
-  current,
-  read,
-  useShop,
-  write,
-  whatsapp,
-  type Popup,
-  type Store,
-  type Ad,
-} from "./store";
-import { ShopMenu } from "./menus";
-import { Brand } from "./art";
-import { Market, Detail } from "./market";
-import { Account, Community, Info } from "./pages";
-import { Actions, Welcome, Empty } from "./widgets";
-import "./style.css";
-const Panel = lazy(() => import("./panel").then((m) => ({ default: m.Panel })));
-const nav = [
-  ["Tienda", "/"],
-  ["Foro", "/foro"],
-  ["Comunidad", "/comunidad"],
-];
-function Link({
-  to,
-  children,
-  className = "",
-}: {
-  to: string;
-  children: ReactNode;
-  className?: string;
-}) {
-  const { go } = useShop();
-  return (
-    <a
-      className={className}
-      aria-current={location.pathname === to ? "page" : undefined}
-      href={to}
-      onClick={(e) => {
-        if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
-          e.preventDefault();
-          go(to);
-        }
-      }}
-    >
-      {children}
-    </a>
-  );
-}
-function Header() {
-  const { data, open, go, unit, favs } = useShop();
-  return (
-    <header className="top">
-      <div className="wrap nav">
-        <button
-          className="icon mobile-menu"
-          aria-label="Abrir menú"
-          onClick={() => open("menu")}
-        >
-          <Menu />
-        </button>
-        <Link to="/">
-          <Brand />
-        </Link>
-        <nav className="desktop-nav">
-          {nav.map(([n, p]) => (
-            <Link key={p} to={p}>
-              {n}
-            </Link>
-          ))}
-          <ShopMenu />
-        </nav>
-        <button
-          className="search"
-          aria-label="Buscar productos"
-          aria-keyshortcuts="Control+K Meta+K"
-          onClick={() => open("search")}
-        >
-          <Search size={19} />
-          <span>Buscar productos</span>
-          <kbd className="keyboard-hint" aria-hidden="true" />
-        </button>
-        <button className="currency" onClick={() => open("money")}>
-          {unit}
-          <ChevronDown size={15} />
-        </button>
-        <button
-          className="icon wish"
-          aria-label="Mis favoritos"
-          onClick={() => go("/favoritos")}
-        >
-          <Heart />
-          {favs.length > 0 && <i>{favs.length}</i>}
-        </button>
-        <button
-          className="icon alert"
-          aria-label="Anuncios"
-          onClick={() => open("alerts")}
-        >
-          <Bell />
-          {!!data.ads.length && <i />}
-        </button>
-        <button
-          className="btn black signin"
-          aria-label={data.user ? "Mi cuenta" : "Ingresar"}
-          onClick={() => open(data.user ? "account" : "login")}
-        >
-          <UserRound size={18} />
-          <span>{data.user?.name.split(" ")[0] || "Ingresar"}</span>
-        </button>
-      </div>
-    </header>
-  );
-}
-function Footer() {
-  const { open, theme, toggleTheme } = useShop();
-  return (
-    <>
-      <footer>
-        <div className="wrap foot">
-          <div>
-            <Brand />
-            <p>Tu tienda de productos digitales</p>
-            <button className="plain" onClick={toggleTheme}>
-              {theme === "dark" ? <Sun /> : <Moon />}Modo{" "}
-              {theme === "dark" ? "claro" : "oscuro"}
-            </button>
-          </div>
-          <div>
-            <b>Explorar</b>
-            {nav.map(([n, p]) => (
-              <Link key={p} to={p}>
-                {n}
-              </Link>
-            ))}
-            <button onClick={() => open("alerts")}>Anuncios</button>
-          </div>
-          <div>
-            <b>Mi espacio</b>
-            <Link to="/mis-compras">Mis compras</Link>
-            <Link to="/billetera">Billetera</Link>
-            <Link to="/favoritos">Favoritos</Link>
-            <Link to="/perfil">Mi cuenta</Link>
-          </div>
-          <div>
-            <b>Ayuda</b>
-            <Link to="/ayuda">Centro de ayuda</Link>
-            <Link to="/soporte">Soporte</Link>
-            <button onClick={() => open("how")}>Cómo comprar</button>
-            <a href={whatsapp} target="_blank" rel="noreferrer">
-              WhatsApp <ArrowUpRight size={13} />
-            </a>
-          </div>
-        </div>
-        <div className="wrap bottom">
-          <span>
-            © 2026 Digital Nova360{" "}
-            <span className="demo-tag">Demostración local</span>
-          </span>
-          <Link to="/terminos">Términos</Link>
-          <Link to="/privacidad">Privacidad</Link>
-          <Link to="/panel">Administración</Link>
-        </div>
-      </footer>
-      <nav aria-label="Menú inferior" className="mobile-nav">
-        <Link to="/">
-          <Shop />
-          Tienda
-        </Link>
-        <Link to="/comunidad">
-          <MessageCircle />
-          Chat
-        </Link>
-        <Link to="/billetera">
-          <Wallet />
-          Billetera
-        </Link>
-        <Link to="/mis-compras">
-          <ShoppingBag />
-          Compras
-        </Link>
-        <Link to="/perfil">
-          <UserRound />
-          Perfil
-        </Link>
-      </nav>
-    </>
-  );
-}
-const labels: Record<string, string> = {
-  "/": "Tienda",
-  "/foro": "Foro",
-  "/comunidad": "Comunidad",
-  "/soporte": "Soporte",
-  "/ayuda": "Ayuda",
-  "/terminos": "Términos",
-  "/privacidad": "Privacidad",
-  "/panel": "Administración",
-  "/favoritos": "Favoritos",
-  "/billetera": "Billetera",
-  "/mis-compras": "Mis compras",
-  "/perfil": "Mi perfil",
+import type { ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+import "./estilos/color.css";
+import "./estilos/base.css";
+import "./estilos/tienda.css";
+import "./estilos/cuenta.css";
+import "./estilos/arte.css";
+import "./estilos/carteles.css";
+import { api, read, ShopContext, soles, write } from "./lib/tienda";
+import type { Popup } from "./lib/tienda";
+import type { Line, Store } from "./lib/tipos";
+import { BarraMovil, Cabecera, Pie, Ventanas } from "./ui/marco";
+import { fondoDe, tonos } from "./ui/fondo";
+import { Brand, tonoDe } from "./ui/marca";
+import { Enlace, Titulo } from "./ui/piezas";
+import { Inicio, Favoritos } from "./tienda/inicio";
+import { Producto } from "./tienda/producto";
+import { Carrito } from "./tienda/carrito";
+import { Accesos } from "./cuenta/accesos";
+import { Billetera } from "./cuenta/billetera";
+import { Perfil } from "./cuenta/perfil";
+import { Comunidad } from "./comunidad/foro";
+import { Ayuda, Legal, Soporte } from "./comunidad/ayuda";
+import { Revendedores } from "./trabajo/revendedores";
+
+const Gestor = lazy(() => import("./trabajo/gestor"));
+const Panel = lazy(() => import("./panel/panel"));
+
+const routes: Record<string, [string, () => ReactNode]> = {
+  "/": ["Tu tienda digital", () => <Inicio />],
+  "/favoritos": ["Favoritos", () => <Favoritos />],
+  "/carrito": ["Carrito", () => <Carrito />],
+  "/mis-compras": ["Mis compras", () => <Accesos />],
+  "/billetera": ["Billetera", () => <Billetera />],
+  "/perfil": ["Mi cuenta", () => <Perfil />],
+  "/foro": ["Foro", () => <Comunidad key="foro" chat={false} />],
+  "/comunidad": ["Comunidad", () => <Comunidad key="chat" chat />],
+  "/soporte": ["Soporte", () => <Soporte />],
+  "/ayuda": ["Centro de ayuda", () => <Ayuda />],
+  "/terminos": ["Términos", () => <Legal kind="terminos" />],
+  "/privacidad": ["Privacidad", () => <Legal kind="privacidad" />],
+  "/revendedores": ["Revendedores", () => <Revendedores />],
+  "/gestor": ["Mi gestor", () => <Gestor />],
 };
-const keyFor = (a: Ad) => "aviso-" + a.id + "-" + a.revision;
+
+const readCart = (): Line[] => {
+  try {
+    const list = JSON.parse(read("cart", "[]"));
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+};
+const urlNow = () => location.pathname + location.search;
+
 function App() {
-  const [data, setData] = useState<Store>(),
-    [failure, failed] = useState(false),
-    [path, route] = useState(current);
-  const [popup, open] = useState<Popup>(null),
-    [alert, setAlert] = useState<Ad | null>(null);
-  const [unit, setUnit] = useState(read("money", "USD")),
-    [theme, setTheme] = useState(read("theme", "light"));
-  const [favs, setFavs] = useState(() =>
-    read("favs").split(",").filter(Boolean),
+  const [data, setData] = useState<Store | null>(null);
+  const [offline, setOffline] = useState("");
+  const [path, setPath] = useState(urlNow);
+  const [popup, open] = useState<Popup>(null);
+  const [toast, setToast] = useState<{
+    text: string;
+    bad: boolean;
+    n: number;
+  } | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [unit, setUnitState] = useState(() =>
+    read("moneda") === "USD" ? "USD" : "PEN",
   );
-  const [toast, tell] = useState(""),
-    [busy, setBusy] = useState(false),
-    saving = useRef(false),
-    seen = useRef(false),
-    timer = useRef(0);
-  const notify = useCallback((msg: string) => {
-    const box = document.querySelector(".dialog-error");
-    if (box && document.querySelector("dialog[open]")) {
-      box.textContent = tidy(msg);
-      return;
-    }
-    tell(tidy(msg));
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => tell(""), 3600);
-  }, []);
+  const [theme, setTheme] = useState(() => read("tema", "light"));
+  const [favs, setFavs] = useState<string[]>(() =>
+    read("favoritos").split("|").filter(Boolean),
+  );
+  const [cart, setCartState] = useState<Line[]>(readCart);
+  const main = useRef<HTMLElement>(null);
+  const toastRef = useRef<HTMLDivElement>(null);
+
   const reload = useCallback(async () => {
-    const s = await api<Store>("store");
-    setData({
-      ...s,
-      ads: s.ads.map((a) =>
-        formatAd(
-          a.id === "entrada" &&
-            a.copy.startsWith("Únete a nuestra comunidad y entérate antes")
-            ? {
-                ...a,
-                copy: "Recibe ofertas, novedades y avisos de nuevos productos en nuestra comunidad",
-              }
-            : a,
-        ),
-      ),
-      items: s.items.map((p) => ({
-        ...p,
-        // Los catálogos antiguos incluían el paquete de vídeo entre los cursos
-        category: p.art === "pack" ? "Recursos" : p.category,
-        name: tidy(
-          p.name
-            .replace(" · Móvil", " para móvil")
-            .replace(" · Cuenta personal", " personal")
-            .replace(" · PC o laptop", " para computadora")
-            .replace(" · Shadia", " con Shadia"),
-        ),
-        description: tidy(p.description),
-        plans: p.plans.map((v) => ({
-          ...v,
-          label: tidy(
-            v.label.replace("Compartida · ", "Plan compartido para "),
-          ),
-        })),
-      })),
-    });
-    failed(false);
+    try {
+      setData(await api<Store>("store"));
+      setOffline("");
+    } catch (e) {
+      setOffline((e as Error).message);
+    }
   }, []);
   useEffect(() => {
-    reload().catch(() => failed(true));
-    const back = () => {
-      route(current());
-      open(null);
-      setAlert(null);
-    };
-    const keys = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        if (!document.querySelector("dialog[open]")) open("search");
-      }
-    };
-    const update = () => {
-      if (!document.hidden) reload().catch(() => {});
-    };
-    const poll = window.setInterval(update, 60000);
-    window.addEventListener("popstate", back);
-    window.addEventListener("keydown", keys);
-    document.addEventListener("visibilitychange", update);
+    reload();
+    const back = () => setPath(urlNow());
+    // Al volver a la pestaña se refrescan saldo y vencimientos
+    const focus = () => document.visibilityState === "visible" && reload();
+    addEventListener("popstate", back);
+    document.addEventListener("visibilitychange", focus);
     return () => {
-      window.removeEventListener("popstate", back);
-      window.removeEventListener("keydown", keys);
-      document.removeEventListener("visibilitychange", update);
-      clearInterval(poll);
+      removeEventListener("popstate", back);
+      document.removeEventListener("visibilitychange", focus);
     };
   }, [reload]);
-  useEffect(() => {
-    if (!data || seen.current) return;
-    seen.current = true;
-    const a = data.ads.find((a) => a.slot === "modal");
-    if (
-      location.pathname === "/" &&
-      !location.hash &&
-      a &&
-      (a.repeat === "visita" || !read(keyFor(a), "", true))
-    )
-      setAlert(a);
-  }, [data]);
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    write("theme", theme);
-  }, [theme]);
-  const closeAlert = () => {
-    if (alert) write(keyFor(alert), "1", true);
-    setAlert(null);
-  };
-  function go(url: string) {
-    const target = new URL(url, location.origin);
-    if (target.origin !== location.origin) {
-      if (target.protocol === "https:")
-        window.open(target.href, "_blank", "noopener,noreferrer");
+
+  const go = useCallback((url: string) => {
+    if (/^https?:/.test(url)) {
+      window.open(url, "_blank", "noreferrer");
       return;
     }
-    if (current() !== target.pathname + target.search + target.hash)
-      history.pushState({}, "", target);
-    route(current());
+    const [to, hash] = url.split("#");
     open(null);
-    closeAlert();
+    history.pushState(null, "", url);
+    setPath(decodeURI(to) || "/");
     requestAnimationFrame(() => {
-      if (target.hash === "#catalogo")
-        document.getElementById("catalogo")?.scrollIntoView({
-          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-            ? "instant"
-            : "smooth",
-        });
-      else window.scrollTo(0, 0);
+      const target = hash && document.getElementById(hash);
+      if (target) target.scrollIntoView();
+      else {
+        scrollTo(0, 0);
+        main.current?.focus({ preventScroll: true });
+      }
     });
-  }
-  async function save(url: string, body: object, msg?: string) {
-    if (saving.current) return false;
-    saving.current = true;
-    setBusy(true);
-    try {
-      await api(url, body);
-      await reload();
-      if (msg) notify(msg);
-      return true;
-    } catch (e) {
-      notify(
-        e instanceof Error ? e.message : "No se pudo completar la operación",
-      );
-      return false;
-    } finally {
-      setBusy(false);
-      saving.current = false;
-    }
-  }
-  function favorite(id: string) {
-    const was = favs.includes(id),
-      next = was ? favs.filter((k) => k !== id) : [...favs, id];
-    setFavs(next);
-    write("favs", next.join(","));
-    notify(was ? "Eliminado de favoritos" : "Guardado en favoritos");
-  }
-  const money = (n: number) =>
-    (unit === "PEN" ? "S/ " : "US$ ") +
-    new Intl.NumberFormat("es-ES", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-      useGrouping: false,
-    }).format((n * (unit === "PEN" ? 3.5 : 1)) / 100);
-  const page = location.pathname,
-    product = data?.items.find((i) => page === "/producto/" + i.id);
+  }, []);
+  const notify = useCallback((text: string, bad = false) => {
+    if (bad) setError(text);
+    if (bad && document.querySelector("dialog[open]")) return;
+    setToast({ text, bad, n: Date.now() });
+  }, []);
+  const clearError = useCallback(() => setError(""), []);
+  const save = useCallback(
+    async <T = object,>(url: string, body: object, done?: string) => {
+      setBusy(true);
+      setError("");
+      try {
+        const value = await api<T>(url, body);
+        await reload();
+        if (done) notify(done);
+        return value;
+      } catch (e) {
+        notify((e as Error).message, true);
+        return null;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [notify, reload],
+  );
+
+  // El aviso se muestra en la capa superior para no quedar detrás de una ventana
   useEffect(() => {
-    document.title =
-      (product?.name || labels[page] || "Producto") + " | Digital Nova360";
-  }, [product, page]);
-  if (!data)
-    return (
-      <div className="loading">
-        <Brand />
-        {failure ? (
-          <>
-            <p>La tienda no está disponible</p>
-            <button className="btn black" onClick={() => location.reload()}>
-              Reintentar
-            </button>
-          </>
-        ) : (
-          <span role="status">Cargando tienda</span>
-        )}
-      </div>
-    );
-  let content;
-  if (page === "/" || page === "/favoritos")
-    content = (
-      <Market key={page + location.search} onlyFav={page === "/favoritos"} />
-    );
-  else if (product) content = <Detail p={product} key={path} />;
-  else if (page === "/panel")
-    content = (
-      <Suspense fallback="Cargando panel">
-        <Panel />
-      </Suspense>
-    );
-  else if (["/perfil", "/billetera", "/mis-compras"].includes(page))
-    content = <Account key={page} path={page} />;
-  else if (["/comunidad", "/foro"].includes(page))
-    content = <Community key={page} chat={page === "/comunidad"} />;
-  else if (labels[page]) content = <Info path={page} />;
-  else
-    content = (
-      <Empty
-        icon={Compass}
-        title="Página no encontrada"
-        copy="Esta sección no existe"
-        action="Volver a la tienda"
-        onClick={() => go("/")}
-      />
-    );
-  return (
-    <AppContext.Provider
-      value={{
+    const el = toastRef.current;
+    if (!el || !toast) return;
+    if (el.matches(":popover-open")) el.hidePopover();
+    el.showPopover();
+    const timer = setTimeout(() => setToast(null), toast.bad ? 6000 : 3500);
+    return () => clearTimeout(timer);
+  }, [toast]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme === "dark" ? "#0b0d12" : "#ffffff");
+  }, [theme]);
+  useEffect(() => {
+    const keys = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        open("buscar");
+      }
+    };
+    addEventListener("keydown", keys);
+    return () => removeEventListener("keydown", keys);
+  }, []);
+
+  const page = path.split("?")[0];
+  const product = page.startsWith("/producto/")
+    ? data?.items.find((p) => p.id === page.slice(10))
+    : undefined;
+  const title =
+    product?.name ??
+    routes[page]?.[0] ??
+    (page.startsWith("/panel") ? "Panel" : "Página no encontrada");
+  useEffect(() => {
+    document.title = title + " | Digital Nova360";
+  }, [title]);
+
+  const shop = useMemo(
+    () =>
+      data && {
         data,
+        path,
         go,
         open,
         notify,
-        money,
+        error,
+        clearError,
         unit,
-        favorite,
+        setUnit: (v: string) => {
+          write("moneda", v);
+          setUnitState(v);
+        },
+        money: (n: number) =>
+          unit === "USD"
+            ? "US$\u00a0" + (n / data.config.rate).toFixed(2)
+            : soles(n),
+        theme,
+        toggleTheme: () => {
+          const next = theme === "dark" ? "light" : "dark";
+          write("tema", next);
+          setTheme(next);
+        },
         favs,
-        save,
+        favorite: (id: string) => {
+          const next = favs.includes(id)
+            ? favs.filter((f) => f !== id)
+            : [...favs, id];
+          write("favoritos", next.join("|"));
+          setFavs(next);
+        },
+        cart,
+        setCart: (lines: Line[]) => {
+          write("cart", JSON.stringify(lines));
+          setCartState(lines);
+        },
         busy,
         reload,
-        theme,
-        toggleTheme: () => setTheme(theme === "light" ? "dark" : "light"),
-      }}
-    >
-      <a href="#main" className="skip">
+        save,
+      },
+    [
+      data,
+      path,
+      go,
+      notify,
+      error,
+      clearError,
+      unit,
+      theme,
+      favs,
+      cart,
+      busy,
+      reload,
+      save,
+    ],
+  );
+
+  if (!shop)
+    return (
+      <div className="boot" role="status">
+        <Brand />
+        <p>{offline || "Cargando tienda"}</p>
+        {offline && (
+          <button className="btn main" onClick={reload}>
+            Reintentar
+          </button>
+        )}
+      </div>
+    );
+  const inPanel = page === "/panel" || page.startsWith("/panel/");
+  const view = inPanel ? (
+    <Panel />
+  ) : product ? (
+    <Producto key={product.id} product={product} />
+  ) : routes[page] ? (
+    routes[page][1]()
+  ) : (
+    <Titulo
+      name="Esta página no existe"
+      fondo="legal"
+      extra={
+        <Enlace className="btn white" href="/">
+          Ir a la tienda
+        </Enlace>
+      }
+    />
+  );
+  return (
+    <ShopContext.Provider value={shop}>
+      <a className="skip" href="#contenido">
         Ir al contenido
       </a>
-      <Header />
-      <main id="main" className="wrap">
-        {content}
-      </main>
-      <Footer />
-      {alert ? (
-        <Welcome ad={alert} close={closeAlert} />
+      {inPanel ? (
+        <Suspense fallback={<div className="boot">Abriendo el panel</div>}>
+          {view}
+        </Suspense>
       ) : (
-        popup && (
-          <Actions
-            key={popup}
-            kind={popup}
-            setCurrency={(v) => {
-              setUnit(v);
-              write("money", v);
-            }}
-          />
-        )
+        <>
+          <Cabecera />
+          <main
+            id="contenido"
+            ref={main}
+            tabIndex={-1}
+            // Botones y enlaces toman el color del apartado o del producto
+            className={
+              "wrap t-" + (product ? tonoDe(product.id) : tonos[fondoDe(path)])
+            }
+          >
+            <Suspense fallback={<p className="muted">Cargando</p>}>
+              {view}
+            </Suspense>
+          </main>
+          <Pie />
+          <BarraMovil />
+        </>
       )}
-      {toast && (
-        <div role="status" className="toast">
-          {toast}
-        </div>
-      )}
-    </AppContext.Provider>
+      <Ventanas popup={popup} />
+      <div
+        className="toast"
+        popover="manual"
+        ref={toastRef}
+        role="status"
+        hidden={!toast}
+        data-bad={toast?.bad || undefined}
+      >
+        {toast?.text}
+      </div>
+    </ShopContext.Provider>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+
+class Guard extends Component<{ children: ReactNode }, { broken: boolean }> {
+  state = { broken: false };
+  static getDerivedStateFromError() {
+    return { broken: true };
+  }
+  render() {
+    if (!this.state.broken) return this.props.children;
+    return (
+      <div className="boot" role="alert">
+        <Brand />
+        <p>Algo no cargó bien</p>
+        <button className="btn main" onClick={() => location.reload()}>
+          Volver a cargar
+        </button>
+      </div>
+    );
+  }
+}
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <Guard>
+      <App />
+    </Guard>
+  </StrictMode>,
+);

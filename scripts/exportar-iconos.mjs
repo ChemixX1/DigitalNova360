@@ -1,70 +1,72 @@
-import { chromium } from "playwright";
-import { readFile, mkdir, writeFile, copyFile } from "node:fs/promises";
+// Exporta los íconos de la tienda a la carpeta exportacion, en SVG y en PNG de 512 px
+import { chromium } from "@playwright/test";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createServer } from "vite";
 
-const files = [
-  ["tienda", "Tienda"],
-  ["streaming", "Streaming"],
-  ["musica", "Música"],
-  ["inteligencia-artificial", "IA"],
-  ["edicion", "Edición"],
-  ["cursos", "Cursos"],
-  ["recursos", "Recursos"],
-  ["favoritos", "Favoritos"],
-  ["billetera", "Billetera"],
-  ["pedidos", "Pedidos"],
-  ["comunidad", "Comunidad"],
-  ["foro", "Foro"],
-  ["avisos", "Avisos"],
-  ["soporte", "Soporte"],
-  ["ayuda", "Ayuda"],
-];
 const dest = "exportacion";
 for (const dir of ["SVG", "PNG"])
   await mkdir(join(dest, dir), { recursive: true });
 
+const vite = await createServer({
+  server: { middlewareMode: true, watch: null },
+  appType: "custom",
+});
+const { apartados, Insignia } = await vite.ssrLoadModule("/src/ui/iconos.tsx");
+const names = Object.keys(apartados);
+const icons = names
+  .map((name) => renderToStaticMarkup(createElement(Insignia, { name })))
+  .join("");
+await vite.close();
+
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({
-    viewport: { width: 840, height: 510 },
+    viewport: { width: 760, height: 460 },
+    deviceScaleFactor: 8,
   });
-  await page.setContent(`<!doctype html><html lang="es"><meta charset="utf-8"><style>
-    * { box-sizing:border-box }
-    body { margin:0; padding:25px 35px; font-family:"Segoe UI",sans-serif; color:#171521; background:#faf9ff }
-    header { display:flex; align-items:center; justify-content:space-between; padding-bottom:17px }
-    strong { font-size:24px; letter-spacing:-1px } strong span {color:#6747f9}
-    small { font-size:14px; font-weight:600; color:#625b77 }
-    main { display:grid; grid-template-columns:repeat(5,1fr); gap:10px }
-    figure { display:grid; place-items:center; gap:6px; background:white; padding:15px 0; border:1px solid #e8e5f3; border-radius:19px; margin:0 }
-    figcaption { font-size:14px; font-weight:600 }
-  </style><header><strong>Digital Nova<span>360</span></strong><small>Catálogo y servicios</small></header><main></main></html>`);
-  for (const [file, label] of files) {
-    const path = join("public", "iconos", file + ".svg");
-    const svg = await readFile(path, "base64");
-    await copyFile(path, join(dest, "SVG", file + ".svg"));
-    const image = await page.evaluate(
-      async ({ svg, label }) => {
-        const el = document.createElement("figure");
-        const img = new Image(68, 68);
-        img.src = "data:image/svg+xml;base64," + svg;
-        await img.decode();
-        const caption = document.createElement("figcaption");
-        caption.textContent = label;
-        el.append(img, caption);
-        document.querySelector("main").append(el);
-        const canvas = document.createElement("canvas");
-        canvas.width = canvas.height = 512;
-        canvas.getContext("2d").drawImage(img, 0, 0, 512, 512);
-        return canvas.toDataURL("image/png").split(",")[1];
-      },
-      { svg, label },
-    );
-    await writeFile(
-      join(dest, "PNG", file + ".png"),
-      Buffer.from(image, "base64"),
-    );
+  await page.setContent(
+    `<!doctype html><html lang="es"><meta charset="utf-8"><body>${icons}</body></html>`,
+  );
+  await page.addStyleTag({ path: "src/estilos/color.css" });
+  await page.addStyleTag({
+    content: `* { box-sizing: border-box }
+      body { display: grid; grid-template-columns: repeat(6, 64px); gap: 40px; margin: 0; padding: 40px; background: transparent }
+      .insignia { width: 64px; height: 64px; border-radius: 19px }`,
+  });
+  // Cada SVG lleva sus colores ya resueltos, así se abre igual en cualquier programa
+  const files = await page.evaluate(() => {
+    const canvas = document.createElement("canvas").getContext("2d");
+    const hex = (color) => {
+      canvas.fillStyle = color;
+      canvas.fillRect(0, 0, 1, 1);
+      const rgb = [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      return "#" + rgb.map((n) => n.toString(16).padStart(2, "0")).join("");
+    };
+    return [...document.querySelectorAll(".insignia")].map((tile) => {
+      const drawing = tile
+        .querySelector("svg")
+        .innerHTML.replaceAll("currentColor", "#fff");
+      const css = getComputedStyle(tile);
+      const [a, b, c] = ["--a", "--b", "--c"].map((key) =>
+        hex(css.getPropertyValue(key)),
+      );
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="${hex(`color-mix(in srgb, ${c} 48%, ${b})`)}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${hex(`color-mix(in srgb, ${a} 52%, ${b})`)}"/></linearGradient></defs><rect width="64" height="64" rx="19" fill="url(#g)"/><g transform="translate(12.2 12.2) scale(1.65)">${drawing}</g></svg>`;
+    });
+  });
+  for (const [i, name] of names.entries()) {
+    await writeFile(join(dest, "SVG", name + ".svg"), files[i] + "\n");
+    await page
+      .locator(".insignia")
+      .nth(i)
+      .screenshot({
+        path: join(dest, "PNG", name + ".png"),
+        omitBackground: true,
+      });
   }
-  await page.screenshot({ path: join(dest, "Vista.png"), fullPage: true });
 } finally {
   await browser.close();
 }
+console.log(names.length + " íconos en " + dest);

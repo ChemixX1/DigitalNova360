@@ -1,55 +1,102 @@
 # Digital Nova360
 
-Tienda de demostración en React con TypeScript, Vite, Express y SQLite
+Tienda de accesos digitales con billetera, pagos reconocidos desde el teléfono, gestor de cuentas y portal de revendedores
 
-## Entorno local
+React con TypeScript, Vite, Express y SQLite
 
-Usa Node 24 o superior y ejecuta en la raíz del proyecto
+## Empezar
+
+Usa Node 24 o superior
 
 ```sh
 npm ci
 npx playwright install chromium --only-shell
-npm run check
-npm start
+npm run demo
 ```
 
-Abre [la tienda](http://127.0.0.1:5360/) o usa `npm run dev` para trabajar en [la versión de desarrollo](http://127.0.0.1:5361/)
+Abre [la demostración](http://127.0.0.1:5362/). Tiene datos ficticios en memoria y se reinicia con el servidor
 
-## Anuncios y pedidos
+| Entrada                              | Usuario              | Clave          |
+| ------------------------------------ | -------------------- | -------------- |
+| Cliente                              | `cliente@demo.pe`    | `demo-nova360` |
+| Revendedor                           | `revendedor@demo.pe` | `demo-nova360` |
+| [Panel](http://127.0.0.1:5362/panel) |                      | `demo-nova360` |
 
-Abre [el panel](http://127.0.0.1:5360/panel) con la clave generada en `.data/panel.txt` al iniciar por primera vez o define la variable de entorno `NOVA_ADMIN_KEY` antes de iniciar el servidor
+## Comandos
 
-- Crea avisos de bienvenida, diapositivas de portada o paneles entre los productos
-- Configura prioridad, vigencia, texto, enlace y frecuencia de apertura
-- El modal se muestra al entrar en la portada una vez por sesión de pestaña de forma predeterminada
-- Para probar otro anuncio ajusta su prioridad, guarda los cambios y abre la portada en una pestaña nueva
-- Gestiona pedidos manuales y solicitudes de soporte desde el panel
+| Comando                       | Uso                                                      |
+| ----------------------------- | -------------------------------------------------------- |
+| `npm run dev`                 | Desarrollo en el puerto 5361                             |
+| `npm run build` y `npm start` | Tienda real en el puerto 5360                            |
+| `npm run demo`                | Demostración en el puerto 5362, solo en esta computadora |
+| `npm run apk`                 | Genera `movil/nova-pagos.apk`                            |
+| `npm run iconos`              | Exporta los íconos en SVG y PNG a `exportacion`          |
+| `npm run check`               | Todas las comprobaciones                                 |
 
-## Catálogo y diseño
+## Qué hace
 
-- Los 23 productos y sus planes de referencia están en `server/catalog.json`
-- Los anuncios iniciales de `server/ads.json` se importan al crear la base local y se modifican desde el panel
-- Los textos de la interfaz prescinden de puntos finales y separadores de punto
-- La portada agrupa plataformas, cursos, herramientas y recursos según `src/catalog.ts`
-- Los 15 iconos de categorías y servicios están en `public/iconos` y se asignan en `src/icons.tsx`
-- Ejecuta `node scripts/exportar-iconos.mjs` después de instalar Chromium para exportar los iconos en SVG y PNG transparente a `exportacion`
+- **Cuentas madre**: cada cuenta tiene proveedor, costo, vencimiento y perfiles. Al cambiar su clave o un PIN se actualizan las compras de todos sus clientes
+- **Vencimientos**: el cliente elige renovación manual, automática o no renovar, también para una sola plataforma de un combo. Lo que no se renueva vuelve al stock y la cuenta queda marcada para cambiar la clave
+- **Pagos**: el teléfono envía los avisos de Yape, Binance y PayPal. Se acredita solo cuando el monto y el código coinciden con una recarga, lo dudoso queda en Pagos para revisión
+- **Combos y cupones**: se crean desde el panel con su precio, vigencia y límite de usos
+- **Revendedores**: precio menor general o por persona y un gestor propio con clientes, vencimientos y ganancias
+- **Negocio**: ventas, gastos en proveedores, resultado del mes y exportación a CSV
 
-## Límites de la demostración
+## Primer inicio
 
-Usa datos ficticios para las cuentas y mensajes de prueba
+1. Ejecuta `npm run build` y `npm start`
+2. Entra a [el panel](http://127.0.0.1:5360/panel) con la clave de `.data/panel.txt`
+3. En Ajustes completa los datos de Yape, Binance y PayPal
+4. En Cuentas madre registra tus cuentas y perfiles
+5. En Pagos conecta el teléfono, según [la guía de la app](movil/README.md)
 
-Las recargas, compras y entregas son simuladas y no generan cobros ni credenciales de plataformas externas
+## Publicar
 
-Los importes, las ventas y el inventario son de referencia y el cambio de prueba es de S/ 3,50 por dólar
+Necesita un servidor que ejecute Node y conserve el disco. Un hosting compartido solo de PHP no sirve
 
-Las cuentas, los mensajes y los pedidos se guardan en `.data/nova.sqlite` sin conexión a la tienda original
+| Variable          | Uso                                                       |
+| ----------------- | --------------------------------------------------------- |
+| `PORT`, `HOST`    | Puerto y dirección donde escucha                          |
+| `NOVA_HTTPS=1`    | Cookies seguras y HSTS, obligatorio al publicar con https |
+| `NOVA_PROXY`      | Cantidad de proxies delante del servidor, por ejemplo `1` |
+| `NOVA_ADMIN_KEY`  | Clave del panel, reemplaza `.data/panel.txt`              |
+| `NOVA_SECRET_KEY` | Clave de cifrado, reemplaza `.data/cifrado.txt`           |
 
-No compartas la carpeta `.data` ni la clave del panel
+Respalda `.data` completa y en privado. Contiene la base, la clave que descifra las cuentas y la firma de la app: si se pierde `cifrado.txt` las contraseñas guardadas no se recuperan
 
-## Validación
+## Estructura
 
-`npm run check` ejecuta ESLint, pruebas de API, TypeScript, compilación, análisis de indicadores con [ECC](https://github.com/affaan-m/ECC), pruebas de navegador con Playwright y axe y la auditoría de dependencias de npm
+| Ruta                                        | Contenido                                                |
+| ------------------------------------------- | -------------------------------------------------------- |
+| `server/core.mjs`                           | Reglas del negocio: compras, stock, pagos, vencimientos  |
+| `server/api.mjs`                            | Rutas, sesiones y permisos                               |
+| `server/db.mjs`                             | Tablas                                                   |
+| `server/catalog.json`, `server/ads.json`    | Datos iniciales, luego se editan en el panel             |
+| `src/tienda`, `src/cuenta`, `src/comunidad` | Tienda y área del cliente                                |
+| `src/trabajo`                               | Revendedores y su gestor                                 |
+| `src/panel`                                 | Panel de administración                                  |
+| `src/ui`, `src/estilos`                     | Piezas comunes y estilos                                 |
+| `public/productos`                          | Imagen y video de cada producto, con su `id` como nombre |
+| `public/secciones`                          | Imagen de las cuatro secciones del inicio                |
+| `scripts/escenas`                           | Código que genera las imágenes de `public/secciones`     |
+| `movil`                                     | App Android, instalador y guía                           |
 
-Se usan [Radix UI](https://github.com/radix-ui/primitives) para los menús y preguntas frecuentes, [Lucide](https://github.com/lucide-icons/lucide) para las acciones y [Front End Checklist](https://github.com/thedaviddias/Front-End-Checklist) como guía de revisión
+Los importes se guardan en céntimos de sol. Los textos de la interfaz no llevan punto final ni separadores de punto
+
+Cada producto usa dos imágenes: `<id>.webp` de 1240 × 800 y `<id>-m.webp` de 620 × 400. El color de su marca y si tiene video se indican en `src/ui/marca.tsx`. Mientras un producto no figure ahí, la tarjeta muestra su nombre
+
+## Diseño
+
+- **Íconos**: se importan por su nombre de [Solar](https://icon-sets.iconify.design/solar/), por ejemplo `import Bolsa from "icono:bag-4-linear"`, y se agrupan en `src/ui/iconos.tsx`
+- **Anuncios**: los carteles son código, en `src/ui/carteles.tsx` y `src/estilos/carteles.css`. Desde el panel se elige el cartel, el texto, el enlace y la palabra gigante del fondo
+- **Secciones**: `scripts/escenas` modela los objetos en Blender y revela la foto con Python, numpy y Pillow. El orden está escrito al inicio de `escenas.py`
+
+## Comprobaciones
+
+`npm run check` ejecuta ESLint, pruebas del servidor, TypeScript, compilación, análisis con [ECC](https://github.com/affaan-m/ECC), pruebas de navegador con Playwright y axe en anchos de 320 a 1440, y la auditoría de npm
+
+## Créditos
+
+Íconos [Solar](https://www.figma.com/community/file/1166831539721848736) de 480 Design con licencia CC BY 4.0, servidos por [Iconify](https://iconify.design). Logotipos de [theSVG](https://github.com/glincker/thesvg), [Custom Brand Icons](https://github.com/elax46/custom-brand-icons) y [Simple Icons](https://simpleicons.org). Tipografías DM Sans y Manrope con licencia SIL OFL
 
 Los nombres y marcas de los productos pertenecen a sus titulares

@@ -10,4 +10,14 @@ dist/
 coverage/
 test-results/
 playwright-report/
+exportacion/
 .ecc/
+
+movil/.herramientas/
+movil/.trabajo/
+*.p12
+scripts/escenas/.trabajo/
+__pycache__/
+
+# Documentos del cliente, el repositorio es público
+/*.pdf

@@ -16,7 +16,7 @@ export default defineConfig({
     locale: "es-PE",
   },
   webServer: {
-    command: "node server/index.mjs --production --test-store",
+    command: "node server/index.mjs --production --demo",
     url,
     timeout: 25000,
     env: { PORT: "15360", NOVA_ADMIN_KEY: process.env.NOVA_TEST_KEY },

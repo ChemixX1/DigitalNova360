@@ -1,0 +1,1040 @@
+/* Portada */
+.hero {
+  display: flex;
+  align-items: center;
+  min-height: clamp(380px, 32.6vw, 470px);
+  padding: 40px clamp(32px, 4.6vw, 68px);
+  border-radius: 28px;
+}
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  flex: 0 1 46%;
+  min-width: 0;
+}
+.hero-copy .row {
+  flex-wrap: nowrap;
+}
+.hero-copy .btn {
+  white-space: nowrap;
+}
+.hero h1 {
+  --size: clamp(26px, 3.8vw, 55px);
+}
+.hero-copy p {
+  max-width: 32ch;
+  text-wrap: balance;
+  margin: 18px 0 28px;
+  font-size: 18px;
+}
+.slide-controls {
+  position: absolute;
+  bottom: 22px;
+  left: calc(clamp(32px, 4.6vw, 68px) - 10px);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.slide-controls .icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+.slide-controls .icon:hover {
+  background: #ffffff2e;
+}
+.bullets {
+  display: flex;
+}
+.bullets button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 36px;
+  border-radius: 8px;
+}
+.bullets i {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: #ffffff8c;
+}
+.bullets [aria-current="true"] {
+  width: 34px;
+}
+.bullets [aria-current="true"] i {
+  width: 22px;
+  background: #fff;
+}
+
+/* Accesos a cada sección */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.tile {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  overflow: hidden;
+  aspect-ratio: 960 / 673;
+  padding: 0 7% 5.5%;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--a) 45%, #000);
+  color: #fff;
+  text-decoration: none;
+  container-type: inline-size;
+}
+/* Los objetos quedan arriba a la derecha y el nombre abajo a la izquierda */
+.tile img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 0;
+}
+.tile:hover {
+  box-shadow: 0 20px 36px -20px var(--b);
+}
+.tile:hover img {
+  transform: scale(1.05);
+}
+/* Letra de cartel, gruesa y un poco inclinada */
+.rotulo {
+  justify-self: start;
+  display: grid;
+  transform: rotate(-4deg);
+  transform-origin: 0 100%;
+  text-shadow: 0 1px 14px #0009;
+}
+.rotulo b {
+  font:
+    1000 clamp(16px, 9.2cqi, 34px) / 1 DM,
+    sans-serif;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+.rotulo small {
+  font-size: clamp(13px, 5cqi, 17px);
+  font-weight: 700;
+}
+
+/* Catálogo */
+#catalogo {
+  scroll-margin-top: calc(var(--head) + 12px);
+}
+.shop-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin: 34px 0 22px;
+}
+.banner + #catalogo .shop-bar {
+  margin-top: 0;
+}
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.filters select {
+  width: auto;
+  min-height: 42px;
+  border-color: var(--line);
+  font-weight: 600;
+}
+.filters select:hover {
+  border-color: var(--field);
+}
+.pills,
+.chips {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pills a,
+.chips a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 17px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pills a:hover {
+  border-color: var(--field);
+}
+.pills [aria-current] {
+  border-color: transparent;
+  background: var(--t);
+  color: #fff;
+}
+:is(.pills, .chips) a:focus-visible {
+  outline-offset: -3px;
+}
+.chips {
+  margin-top: 8px;
+}
+.chips a {
+  min-height: 38px;
+  border-color: #ffffff73;
+  background: #0000001f;
+}
+.chips a:hover {
+  border-color: #fff;
+}
+.chips [aria-current] {
+  border-color: #fff;
+  background: #fff;
+  color: #10131a;
+}
+.catalog-blocks {
+  display: grid;
+  gap: 52px;
+}
+.catalog-blocks > * {
+  min-width: 0;
+}
+.shop-title {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 18px;
+}
+.shop-title h2 {
+  font-size: 26px;
+  letter-spacing: -0.04em;
+}
+.block-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.block-actions .link {
+  margin-right: 8px;
+}
+/* Dos filas completas, con cantidad impar la de arriba lleva una tarjeta menos */
+.product-rail {
+  --n: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.product-rail:is([data-n="5"], [data-n="6"]),
+.product-rail[data-n="7"] > :nth-child(-n + 3) {
+  --n: 3;
+}
+.product-rail[data-n="4"],
+.product-rail[data-n="5"] > :nth-child(-n + 2) {
+  --n: 2;
+}
+.product-rail > * {
+  flex: 1 1 calc((100% - (var(--n) - 1) * 20px) / var(--n) - 1px);
+}
+/* Tantas columnas como pida la cantidad, así la última fila queda completa */
+.grid {
+  --n: var(--cols, 4);
+  --gap: 20px;
+  --w: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n) - 1px);
+}
+
+/* Tarjetas, a lo ancho cuando tienen espacio de sobra */
+.card {
+  container: tarjeta / inline-size;
+  position: relative;
+  display: grid;
+  grid-template: auto 1fr / min(52%, 480px) 1fr;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--text);
+  overflow: hidden;
+}
+.card:hover {
+  border-color: color-mix(in srgb, var(--b) 60%, var(--line));
+  box-shadow: 0 22px 34px -24px var(--b);
+}
+.cover {
+  position: relative;
+  grid-column: 1 / -1;
+}
+.card-body {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 16px 18px 17px;
+}
+.card h3 {
+  font-size: 17px;
+}
+.card h3 a {
+  text-decoration: none;
+}
+/* El enlace cubre la tarjeta, los botones quedan encima */
+.card h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+}
+.card h3 a:focus-visible {
+  outline: 0;
+}
+.card h3 a:focus-visible::after {
+  outline: 3px solid var(--tx);
+  outline-offset: -3px;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 10px;
+  color: var(--sub);
+}
+.card-copy {
+  display: none;
+}
+.fast {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fast svg {
+  width: 14px;
+  height: 14px;
+}
+.fast.now {
+  color: var(--ok);
+}
+.price-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.price-row strong {
+  font:
+    700 21px/1.2 Manrope,
+    sans-serif;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.price-row > .round {
+  z-index: 1;
+}
+.price-row > .price {
+  flex: 1;
+}
+.price-row > .like {
+  border-color: transparent;
+}
+.like[aria-pressed="true"] {
+  color: #dc1230;
+}
+.add {
+  border-color: transparent;
+  background: var(--soft);
+}
+.add:hover:not(:disabled),
+.card:hover .add {
+  border-color: transparent;
+  background: var(--t);
+  color: #fff;
+}
+.card[data-off] .art {
+  filter: grayscale(1);
+}
+/* En una angosta el corazón sube al segundo renglón, encima del botón de agregar */
+@container tarjeta (max-width: 215px) {
+  .card:has(.add) .meta {
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 44px;
+  }
+  .card:has(.add) .price-row {
+    position: relative;
+  }
+  .card:has(.add) .price-row > .like {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% - 8px);
+  }
+}
+@container tarjeta (max-width: 150px) {
+  .card .price-row > .like {
+    display: none;
+  }
+}
+@container tarjeta (min-width: 440px) {
+  .card:not(.combo) > .cover {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .card:not(.combo) > .cover .art {
+    width: 100%;
+    min-height: 100%;
+  }
+  .card:not(.combo) > .card-body {
+    grid-area: 1 / 2 / 3 / 3;
+    justify-content: center;
+    gap: 8px;
+    padding: 18px 28px;
+  }
+  .card:not(.combo) h3 {
+    font-size: 22px;
+    letter-spacing: -0.035em;
+  }
+  .card:not(.combo) .meta {
+    justify-content: flex-start;
+    gap: 4px 16px;
+  }
+  .card:not(.combo) .price-row {
+    margin-top: 0;
+  }
+}
+@container tarjeta (min-width: 900px) {
+  .card:not(.combo) > .card-body {
+    gap: 12px;
+    padding-inline: 48px;
+  }
+  .card:not(.combo) h3 {
+    font-size: 30px;
+  }
+  .card:not(.combo) .card-copy {
+    display: block;
+    font-size: 17px;
+  }
+}
+
+/* Combos y anuncios */
+.combos {
+  --fx: 0.8;
+  padding: 34px 38px 38px;
+  border-radius: 28px;
+}
+.combos > h2 {
+  font-size: 30px;
+  letter-spacing: -0.04em;
+}
+.combos > p {
+  margin: 4px 0 22px;
+  font-size: 17px;
+}
+.combos .grid {
+  --n: 3;
+}
+.combos .card {
+  border-color: transparent;
+}
+.combos .card:hover {
+  box-shadow: 0 24px 40px -22px #000000a6;
+}
+.combo .cover {
+  display: flex;
+  flex-wrap: wrap;
+}
+.combo .art {
+  flex: 1;
+  min-width: 0;
+  /* La mitad de la tarjeta a su proporción, así todos los combos miden igual */
+  aspect-ratio: auto;
+  height: 32.2cqw;
+}
+/* Desde cuatro plataformas van de dos en dos */
+.combo .art:nth-last-child(n + 4):first-child,
+.combo .art:nth-last-child(n + 4):first-child ~ .art {
+  flex-basis: 34%;
+}
+/* En un recorte angosto se ve el logo, que en estas va a la izquierda */
+.combo :is(.t-disney, .t-hbo, .t-dgo, .t-youtube, .t-canva, .t-capcut) img {
+  object-position: 0;
+}
+.promo {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 4px;
+  min-height: 226px;
+  padding: 30px 36px;
+  border-radius: 26px;
+  text-decoration: none;
+}
+.promo b {
+  --size: 30px;
+}
+.promo > span {
+  position: relative;
+  z-index: 1;
+  max-width: 25ch;
+  text-wrap: balance;
+}
+.promo .btn {
+  position: relative;
+  z-index: 1;
+  margin-top: 14px;
+}
+.promo:hover .btn {
+  background: #e8ecf5;
+}
+
+/* Producto */
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 16px;
+  color: var(--sub);
+}
+.crumbs svg {
+  width: 15px;
+  height: 15px;
+}
+.crumbs a {
+  text-decoration: none;
+}
+.crumbs a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* El escenario crece hasta igualar el alto de la compra */
+.detail {
+  display: grid;
+  grid-template:
+    "stage buy" minmax(380px, 1fr)
+    "about buy" auto
+    / minmax(0, 1fr) 404px;
+  gap: 24px 32px;
+}
+.stage {
+  --fx: 0.5;
+  grid-area: stage;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  border-radius: 28px;
+  background:
+    radial-gradient(60% 90% at 50% 46%, var(--c), transparent 78%),
+    linear-gradient(100deg, var(--a), var(--b) 50%, var(--a));
+}
+.stage > .fondo {
+  mask-image: none;
+}
+.stage .art {
+  width: min(82cqw, 126cqh);
+  border-radius: 24px;
+  box-shadow:
+    0 0 0 6px #ffffff24,
+    0 44px 70px -26px #000000b3;
+}
+.stage .like {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: #fffffff2;
+}
+.stage .like:not([aria-pressed="true"]) {
+  color: #10131a;
+}
+.buy {
+  grid-area: buy;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.buy h1 {
+  font-size: 30px;
+}
+.buy > .meta {
+  justify-content: flex-start;
+  gap: 16px;
+}
+.about {
+  grid-area: about;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.buy:has(> .about) {
+  grid-template-rows: auto auto 1fr;
+}
+@media (min-width: 941px) {
+  .detail:not(:has(> .about)) {
+    row-gap: 0;
+  }
+}
+.buy > .about {
+  grid-area: auto;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.about h2 {
+  font-size: 22px;
+}
+.about .ticks {
+  --w: 340px;
+  --gap: 10px 24px;
+  display: flex;
+  gap: var(--gap);
+}
+.about > p {
+  font-size: 17px;
+}
+.reviews {
+  --w: 280px;
+}
+.reviews figure {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--soft);
+}
+.reviews figcaption {
+  color: var(--sub);
+}
+.score {
+  display: flex;
+  gap: 4px;
+}
+.score i {
+  width: 22px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.score .on {
+  background: var(--t);
+}
+
+/* Compra */
+.plans {
+  display: grid;
+  gap: 8px;
+}
+.plans label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 15px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.plans label:hover {
+  border-color: var(--field);
+}
+.plans label:has(:checked) {
+  border-color: var(--t);
+  background: color-mix(in srgb, var(--t) 7%, var(--card));
+  box-shadow: inset 0 0 0 1px var(--t);
+}
+.plans label:has(:focus-visible) {
+  outline: 3px solid var(--tx);
+  outline-offset: 2px;
+}
+.plans input:focus-visible {
+  outline: 0;
+}
+.plans span:nth-child(2) {
+  flex: 1;
+}
+.plans b {
+  font-weight: 600;
+}
+.plans small {
+  display: block;
+  color: var(--sub);
+}
+.plans [data-off] {
+  color: var(--sub);
+}
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.price s {
+  color: var(--sub);
+  font-size: 14px;
+}
+.pay {
+  display: grid;
+  gap: 12px;
+}
+.pay form {
+  flex-wrap: nowrap;
+}
+.pay form input {
+  text-transform: uppercase;
+}
+.coupon-on {
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.coupon-on span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.coupon-on .link {
+  color: inherit;
+}
+.total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.total strong {
+  font:
+    700 28px/1.2 Manrope,
+    sans-serif;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.checkout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 392px;
+  gap: 20px;
+}
+.lines {
+  display: grid;
+  gap: 12px;
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 18px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+.line > .art {
+  flex: none;
+  width: 116px;
+  border-radius: 12px;
+}
+.line > div:not(.art, .stepper, .row) {
+  flex: 1;
+  min-width: 0;
+}
+.line p {
+  color: var(--sub);
+}
+.line .h3 a {
+  text-decoration: none;
+}
+.line .h3 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.line > .price {
+  font-size: 17px;
+}
+.cart {
+  display: flex;
+  flex-direction: column;
+  padding-block: 8px 20px;
+}
+.cart .line {
+  flex-wrap: wrap;
+  padding: 18px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.cart > .link {
+  margin: auto 0 0;
+  padding-top: 18px;
+}
+.cart .field {
+  flex-basis: 100%;
+}
+.state.off {
+  color: var(--bad);
+}
+
+/* Buscador y avisos */
+.results {
+  display: grid;
+  gap: 2px;
+}
+.results li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.results li[aria-selected="true"] {
+  background: var(--soft);
+}
+.results .art {
+  flex: none;
+  width: 76px;
+  border-radius: 9px;
+}
+.results li > span {
+  flex: 1;
+}
+.results b {
+  font-weight: 600;
+}
+.results small {
+  display: block;
+  color: var(--sub);
+}
+.notices {
+  display: grid;
+}
+.notices button {
+  display: grid;
+  gap: 3px;
+  padding: 15px 2px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+.notices b {
+  font-weight: 600;
+}
+.notices button:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.notices small {
+  color: var(--sub);
+}
+
+@media (max-width: 1180px) {
+  .grid {
+    --n: 3;
+  }
+  .detail {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 24px;
+  }
+  .checkout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+@media (max-width: 1000px) {
+  /* Las dos filas se deslizan juntas, siempre con columnas completas */
+  .product-rail {
+    --col: calc((100% - 40px) / 3);
+    display: grid;
+    grid: repeat(2, auto) / auto-flow var(--col);
+    /* Deja sitio a la sombra de las tarjetas */
+    margin: -10px -14px -26px;
+    padding: 10px 14px 26px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 14px;
+    scrollbar-width: none;
+  }
+  .product-rail:where([data-n="4"], [data-n="5"]) {
+    --col: calc((100% - 20px) / 2);
+  }
+  .product-rail > * {
+    scroll-snap-align: start;
+  }
+  .product-rail > :nth-child(odd):last-child {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  .detail {
+    grid-template:
+      "stage" minmax(380px, 1fr)
+      "buy"
+      "about"
+      / minmax(0, 1fr);
+  }
+  .checkout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+/* La portada se para: el texto arriba y el equipo abajo */
+@media (max-width: 600px) {
+  .hero {
+    align-items: flex-start;
+    min-height: clamp(500px, 138vw, 640px);
+    padding: 28px 24px;
+    border-radius: 24px;
+  }
+  .hero-copy {
+    flex: 1;
+  }
+  .hero h1 {
+    --size: clamp(25px, 8.1vw, 46px);
+  }
+  .hero-copy p {
+    margin: 12px 0 20px;
+    font-size: 16px;
+  }
+  .hero .btn {
+    padding: 0 12px;
+  }
+  .slide-controls {
+    bottom: 14px;
+    left: 50%;
+    padding: 4px;
+    border-radius: 15px;
+    background: #080c1899;
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 374px), (600px < width <= 900px) {
+  .hero .btn.ghost {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .tiles {
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .tile {
+    aspect-ratio: 1.02;
+    border-radius: 18px;
+  }
+  /* La foto termina antes y se funde con el color, así el nombre no pisa los objetos */
+  .tile img {
+    height: 92%;
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+  .shop-bar {
+    margin: 24px 0 18px;
+  }
+  .shop-bar > p {
+    display: none;
+  }
+  .filters {
+    flex: 1;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .catalog-blocks {
+    gap: 40px;
+  }
+  .shop-title h2 {
+    font-size: 23px;
+  }
+  .product-rail {
+    --col: min(66%, 264px);
+    gap: 14px;
+  }
+  .block-actions .round {
+    display: none;
+  }
+  .grid {
+    --n: 2;
+    --gap: 12px;
+  }
+  .combos .grid {
+    --n: 1;
+  }
+  .grid .card-body {
+    padding: 12px 13px 13px;
+  }
+  .grid .card h3 {
+    font-size: 15.5px;
+  }
+  .grid .meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .grid .price-row strong {
+    font-size: 18px;
+  }
+  .combos {
+    --fy: 0.2;
+    padding: 24px 18px 18px;
+    border-radius: 24px;
+  }
+  .combos > .fondo {
+    mask-image: linear-gradient(90deg, transparent 64%, #000);
+  }
+  .combos > h2 {
+    font-size: 25px;
+  }
+  .promo {
+    min-height: 196px;
+    padding: 24px;
+    border-radius: 22px;
+  }
+  .promo b {
+    --size: clamp(20px, 6.2vw, 26px);
+  }
+  .promo > span {
+    max-width: 19ch;
+  }
+  .detail {
+    grid-template-rows: 280px;
+    gap: 18px;
+  }
+  .stage {
+    border-radius: 24px;
+  }
+  .stage .art {
+    border-radius: 18px;
+  }
+  .stage .like {
+    top: 14px;
+    right: 14px;
+  }
+  .buy h1 {
+    font-size: 26px;
+  }
+  .line {
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
+  .line > .art {
+    width: 84px;
+  }
+  .line > div:not(.art, .stepper, .row) {
+    flex-basis: 52%;
+  }
+}
