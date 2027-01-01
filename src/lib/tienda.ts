@@ -1,10 +1,11 @@
 import { createContext, useContext } from "react";
 import type { Ad, Currency, Line, Plan, Product, Store } from "./tipos";
 
-export type Popup =
-  "ingresar" | "registro" | "buscar" | "menu" | "avisos" | null;
+export type Popup = "buscar" | "avisos" | null;
 type Shop = {
   data: Store;
+  /** La entrada todavía tapa la tienda */
+  intro: boolean;
   path: string;
   go: (url: string) => void;
   open: (popup: Popup) => void;
@@ -39,10 +40,10 @@ export async function api<T>(path: string, body?: object): Promise<T> {
       headers: { "Content-Type": "application/json", "X-Nova": "1" },
       body: JSON.stringify(body),
     },
-  );
-  const value = await res.json().catch(() => ({}));
-  if (!res.ok)
-    throw new Error(value.error || "No se pudo conectar con la tienda");
+  ).catch(() => null);
+  const value = await res?.json().catch(() => ({}));
+  if (!res?.ok)
+    throw new Error(value?.error || "No se pudo conectar con la tienda");
   return value;
 }
 
@@ -140,6 +141,17 @@ export const fields = (form: HTMLFormElement) =>
   Object.fromEntries(new FormData(form)) as Record<string, string>;
 
 export const productUrl = (id: string) => "/producto/" + id;
+export type Door = "ingresar" | "registro";
+/** Las dos páginas para entrar, llevan en la dirección a cuál se vuelve */
+export const doorOf = (url: string) =>
+  /^\/(ingresar|registro)(?=\?|$)/.exec(url)?.[1] as Door | undefined;
+export const doorUrl = (door: Door, from: string) =>
+  "/" + door + (from === "/" ? "" : "?volver=" + encodeURIComponent(from));
+/** Solo páginas de la tienda, cualquier otra dirección lleva al inicio */
+export const backFrom = (url: string) => {
+  const to = new URLSearchParams(url.split("?")[1]).get("volver") ?? "";
+  return /^\/(?![/\\])/.test(to) && !doorOf(to) ? to : "/";
+};
 export const ready = (v: Plan) => v.stock !== 0;
 export const mainPlan = (p: Product): Plan | undefined =>
   p.plans.find((v) => ready(v) && v.days >= 25) ??

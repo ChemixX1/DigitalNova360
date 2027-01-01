@@ -28,6 +28,10 @@
 .panel-nav .home {
   padding: 2px 8px 18px;
 }
+/* Entra en el ancho del menú con aire a los dos lados */
+.panel-nav .brand {
+  font-size: 49px;
+}
 .panel-nav nav {
   display: grid;
   gap: 1px;
@@ -60,10 +64,12 @@
 .panel-nav nav [aria-current] {
   background: var(--t);
   color: #fff;
-  font-weight: 600;
+  font-weight: 700;
+  text-shadow: var(--realce);
 }
 .panel-nav nav [aria-current] > svg {
   color: #fff;
+  filter: drop-shadow(var(--realce));
 }
 .panel-nav nav span {
   flex: 1;
@@ -81,7 +87,7 @@
 }
 .panel-nav nav [aria-current] i {
   background: #fff;
-  color: #10131a;
+  color: #10120f;
 }
 .panel-menu {
   display: none;
@@ -148,22 +154,18 @@
 }
 .strip .btn {
   border-color: transparent;
-  background: #fff;
-  color: #10131a;
-}
-.strip .btn:hover:not(:disabled) {
-  border-color: transparent;
-  background: #e8ecf5;
+  background: var(--boton, #fff);
+  color: var(--letra, #10120f);
 }
 .strip .segments {
-  background: #080c1899;
+  background: #00000099;
 }
 .strip .segments button {
   color: #fff;
 }
 .strip .segments [aria-pressed="true"] {
   background: #fff;
-  color: #10131a;
+  color: #10120f;
 }
 
 /* Resumen */
@@ -192,18 +194,12 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.attention a > svg {
+.attention a > svg:last-child {
   color: var(--sub);
 }
-.attention .mark,
-.phone .mark {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border-radius: 10px;
+.attention .insignia {
+  width: 24px;
+  height: 24px;
 }
 /* Sus filas crecen hasta igualar la caja vecina */
 .meters {
@@ -236,10 +232,10 @@
   background: var(--bar);
 }
 :root {
-  --bar: #1f4dff;
+  --bar: #4fd008;
 }
 [data-theme="dark"] {
-  --bar: #4f76ff;
+  --bar: #5fe00f;
 }
 .chart {
   flex: 1;
@@ -389,14 +385,9 @@
 .phone > div:nth-child(2) {
   flex: 1 1 300px;
 }
-.phone .mark {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-}
-.phone .mark svg {
-  width: 23px;
-  height: 23px;
+.phone .insignia {
+  width: 34px;
+  height: 34px;
 }
 
 /* Formularios */

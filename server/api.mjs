@@ -1,28 +1,12 @@
 import express from "express";
-import { timingSafeEqual, scrypt as derive } from "node:crypto";
 import { existsSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
 import { z } from "zod";
+import { createVault, digest, hashOf, random, same } from "./cifrado.mjs";
 import { createCore } from "./core.mjs";
 import { openStore } from "./db.mjs";
-import {
-  DAY,
-  HOUR,
-  appOf,
-  createVault,
-  digest,
-  fail,
-  paymentApps,
-  random,
-  readPayment,
-} from "./util.mjs";
+import { DAY, HOUR, appOf, fail, paymentApps, readPayment } from "./util.mjs";
 
-const appFile = fileURLToPath(
-  new URL("../movil/nova-pagos.apk", import.meta.url),
-);
-const scrypt = promisify(derive);
-const same = (a, b) => timingSafeEqual(Buffer.from(a), Buffer.from(b));
+const appFile = "movil/nova-pagos.apk";
 
 // ---------- Formas de entrada ----------
 const text = (n, min = 1) => z.string().trim().min(min).max(n);
@@ -52,6 +36,7 @@ export const adShape = z
       "cursos",
       "saldo",
       "comunidad",
+      "revendedores",
       "regalo",
     ]),
     word: maybe(14),
@@ -299,7 +284,6 @@ export function setupApi({
     });
     r.json({ ok: true });
   }
-  const hashOf = (password, salt) => scrypt(password, salt, 64);
   app.post("/account/:action", guard(15), async (q, r) => {
     const { action } = q.params;
     if (action === "panel") {
@@ -326,11 +310,7 @@ export function setupApi({
       if (!result.changes) fail("Ya existe una cuenta con ese correo", 409);
       return start(q, r, result.lastInsertRowid);
     }
-    if (
-      action !== "ingresar" ||
-      !current ||
-      !timingSafeEqual(hash, current.hash)
-    )
+    if (action !== "ingresar" || !current || !same(hash, current.hash))
       fail("Correo o contraseña incorrectos", 401);
     if (current.blocked)
       fail("Tu cuenta está suspendida, escríbenos por WhatsApp", 403);
@@ -358,7 +338,7 @@ export function setupApi({
       })
       .parse(q.body);
     if (password) {
-      if (!timingSafeEqual(await hashOf(current, q.member.salt), q.member.hash))
+      if (!same(await hashOf(current, q.member.salt), q.member.hash))
         fail("La contraseña actual no coincide", 403);
       const salt = random();
       run(
@@ -931,7 +911,7 @@ export function setupApi({
   });
   panel.get("/app", (q, r) => {
     if (!existsSync(appFile)) fail("Genera el APK con npm run apk", 404);
-    r.download(appFile, "nova-pagos.apk");
+    r.download(appFile);
   });
   panel.post("/hook/key", (q, r) => ok(r, { key: core.newHookKey() }));
   panel.post("/hook/read", (q, r) => {

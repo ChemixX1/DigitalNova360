@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
-import { DAY, leftText, useShop } from "../lib/tienda";
+import { cargaTraido } from "../cuenta/robot";
+import { DAY, doorOf, doorUrl, leftText, useShop } from "../lib/tienda";
 import { Fondo, pantalla, type NombreFondo, type Tono } from "./fondo";
 import {
   Check,
@@ -27,6 +28,7 @@ export function Enlace({
       {...rest}
       href={href}
       {...(outside && { target: "_blank", rel: "noreferrer" })}
+      {...(doorOf(href) && { onPointerEnter: cargaTraido })}
       onClick={(e) => {
         onClick?.(e);
         if (
@@ -49,27 +51,37 @@ export function Modal({
   close,
   children,
   kind = "",
+  foto,
 }: {
-  title: string;
+  title: ReactNode;
   close: () => void;
   children: ReactNode;
-  kind?: "" | "wide" | "side";
+  kind?: "" | "wide" | "side" | "entrada";
+  /** La que lleva de fondo, para tomar su color */
+  foto?: string;
 }) {
   const { error, clearError } = useShop();
   const ref = useRef<HTMLDialogElement>(null);
+  const head = useRef<HTMLHeadingElement>(null);
   const id = useId();
   useEffect(() => {
     const d = ref.current!;
     clearError();
     d.showModal();
-    // Sin esto el foco cae en el botón de cerrar
-    d.querySelector<HTMLElement>("[data-foco]")?.focus();
-    return () => d.close();
+    // Sin esto el foco cae en el botón de cerrar y se ve su borde
+    (d.querySelector<HTMLElement>("[data-foco]") ?? head.current!).focus();
+    // El anuncio en video espera detrás de cualquier ventana
+    dispatchEvent(new Event("escena"));
+    return () => {
+      d.close();
+      dispatchEvent(new Event("escena"));
+    };
   }, [clearError]);
   return (
     <dialog
       ref={ref}
       className={"modal " + kind}
+      data-de={foto}
       aria-labelledby={id}
       onCancel={(e) => {
         e.preventDefault();
@@ -79,7 +91,9 @@ export function Modal({
     >
       <div className="modal-in">
         <div className="modal-head">
-          <h2 id={id}>{title}</h2>
+          <h2 id={id} ref={head} tabIndex={-1}>
+            {title}
+          </h2>
           <button
             type="button"
             className="icon"
@@ -179,19 +193,19 @@ export function PideCuenta({
   why: string;
   children?: ReactNode;
 }) {
-  const { open } = useShop();
+  const { path } = useShop();
   return (
     <header className={"banner tall " + pantalla(fondo)}>
       <Fondo de={fondo} />
       <h1>{name}</h1>
       <p>{why}</p>
       <div className="row">
-        <button className="btn white" onClick={() => open("ingresar")}>
+        <Enlace className="btn white" href={doorUrl("ingresar", path)}>
           Ingresar
-        </button>
-        <button className="btn ghost" onClick={() => open("registro")}>
+        </Enlace>
+        <Enlace className="btn ghost" href={doorUrl("registro", path)}>
           Crear cuenta
-        </button>
+        </Enlace>
         {children}
       </div>
     </header>
@@ -345,11 +359,11 @@ export function Dato({
 }
 
 const personas: Tono[] = [
-  "azul",
+  "lima",
   "rosa",
   "verde",
   "naranja",
-  "cian",
+  "acero",
   "rojo",
   "turquesa",
   "ambar",
@@ -424,9 +438,20 @@ export function Desplegable({
     const away = (e: Event) =>
       !box.current?.contains(e.target as Node) && setOn(false);
     const keys = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOn(false);
-      box.current?.querySelector("button")?.focus();
+      if (e.key === "Escape") {
+        setOn(false);
+        box.current?.querySelector("button")?.focus();
+      }
+      const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const all = [
+        ...box.current!.querySelectorAll<HTMLElement>(
+          ".floating :is(a, button)",
+        ),
+      ];
+      const at = all.indexOf(document.activeElement as HTMLElement);
+      all.at(at < 0 && step < 0 ? -1 : (at + step) % all.length)?.focus();
     };
     document.addEventListener("pointerdown", away);
     document.addEventListener("focusin", away);
@@ -452,9 +477,14 @@ export function Desplegable({
       {on && (
         <div
           className={"floating" + (end ? " end" : "")}
-          onClick={(e) =>
-            (e.target as Element).closest("a, button") && setOn(false)
-          }
+          onClick={(e) => {
+            const picked = (e.target as Element).closest("a, button");
+            if (!picked) return;
+            setOn(false);
+            // Lo elegido desaparece con el menú: el foco vuelve a quien lo abrió
+            if (picked.matches("button"))
+              box.current?.querySelector("button")?.focus();
+          }}
         >
           {children}
         </div>

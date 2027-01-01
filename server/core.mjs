@@ -1,13 +1,12 @@
 import catalog from "./catalog.json" with { type: "json" };
 import defaultAds from "./ads.json" with { type: "json" };
+import { digest, random } from "./cifrado.mjs";
 import {
   DAY,
   HOUR,
   dayStart,
-  digest,
   fail,
   monthStart,
-  random,
   paymentApps,
   readPayment,
 } from "./util.mjs";
@@ -91,11 +90,11 @@ export function createCore({ store, vault, clock = Date.now }) {
       });
       writeKey("initialized", true);
     });
+  const saveAd = (a) =>
+    run("INSERT OR REPLACE INTO ads VALUES(?,?)", a.id, JSON.stringify(a));
   // Los anuncios guardados pasan a carteles una sola vez, los editados conservan su texto
   if (!readKey("carteles"))
     tx(() => {
-      const save = (a) =>
-        run("INSERT OR REPLACE INTO ads VALUES(?,?)", a.id, JSON.stringify(a));
       const art = ({ art, href }) => {
         if (art !== "arte") return art === "nova" ? "musica" : art;
         if (/curso/i.test(href)) return "cursos";
@@ -104,10 +103,28 @@ export function createCore({ store, vault, clock = Date.now }) {
       for (const { body } of all("SELECT body FROM ads")) {
         const a = JSON.parse(body);
         const same = a.revision === 1 && defaultAds.find((d) => d.id === a.id);
-        save(same || { ...a, art: art(a), word: "" });
+        saveAd(same || { ...a, art: art(a), word: "" });
       }
-      for (const a of defaultAds) if (first || a.id === "musica") save(a);
+      for (const a of defaultAds) if (first || a.id === "musica") saveAd(a);
       writeKey("carteles", true);
+    });
+  // El de la comunidad deja su lugar al de revendedores, si nadie lo editó
+  if (!readKey("revende"))
+    tx(() => {
+      const old = get("SELECT body FROM ads WHERE id='grupo'");
+      if (old && JSON.parse(old.body).revision === 1) {
+        run("DELETE FROM ads WHERE id='grupo'");
+        saveAd(defaultAds.find((a) => a.id === "revende"));
+      }
+      writeKey("revende", true);
+    });
+  // La ventana de entrada pasa a la promoción de recargas, si nadie la editó
+  if (!readKey("recarga"))
+    tx(() => {
+      const old = get("SELECT body FROM ads WHERE id='entrada'");
+      if (!first && old && JSON.parse(old.body).revision === 1)
+        saveAd(defaultAds.find((a) => a.id === "entrada"));
+      writeKey("recarga", true);
     });
 
   const log = (kind, detail) =>

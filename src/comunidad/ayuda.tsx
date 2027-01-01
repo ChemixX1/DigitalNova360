@@ -235,12 +235,6 @@ export function Legal({ kind }: { kind: "terminos" | "privacidad" }) {
         "Los pedidos que el equipo no pueda entregar se devuelven completos",
       ],
     ],
-    [
-      "Marcas",
-      [
-        "Los nombres de las plataformas pertenecen a sus dueños y se usan para identificar cada servicio",
-      ],
-    ],
   ];
   const privacy: [string, string[]][] = [
     [
@@ -290,6 +284,72 @@ export function Legal({ kind }: { kind: "terminos" | "privacidad" }) {
             ))}
           </section>
         ))}
+        {kind === "terminos" && (
+          <>
+            <section className="box">
+              <h2>Marcas</h2>
+              <p>
+                Los nombres de las plataformas pertenecen a sus dueños y se usan
+                para identificar cada servicio
+              </p>
+              <p>
+                Los logos vienen de{" "}
+                <Enlace href="https://github.com/gilbarbara/logos">
+                  SVG Logos
+                </Enlace>
+                , <Enlace href="https://simpleicons.org">Simple Icons</Enlace>,{" "}
+                <Enlace href="https://lineicons.com">Lineicons</Enlace>,{" "}
+                <Enlace href="https://thesvg.org">theSVG</Enlace> y{" "}
+                <Enlace href="https://github.com/elax46/custom-brand-icons">
+                  Custom Brand Icons
+                </Enlace>
+              </p>
+            </section>
+            <section className="box">
+              <h2>Íconos y tipografías</h2>
+              <p>
+                Los íconos son de{" "}
+                <Enlace href="https://www.figma.com/community/file/1166831539721848736">
+                  Solar
+                </Enlace>
+                , de 480 Design, con licencia{" "}
+                <Enlace href="https://creativecommons.org/licenses/by/4.0/deed.es">
+                  Creative Commons Atribución 4.0
+                </Enlace>
+                , y de{" "}
+                <Enlace href="https://phosphoricons.com">Phosphor</Enlace>, con
+                licencia MIT
+              </p>
+              <p>
+                Las letras son DM Sans, Manrope y Montserrat, con licencia SIL
+                Open Font
+              </p>
+            </section>
+            <section className="box">
+              <h2>Créditos del anuncio</h2>
+              <p>
+                Las escenas son de{" "}
+                <Enlace href="https://studio.blender.org/films/">
+                  Charge, Spring, Wing It!, Sprite Fright y Tears of Steel
+                </Enlace>
+                , de Blender Foundation, y la canción es{" "}
+                <Enlace href="https://incompetech.com">Latin Industries</Enlace>
+                , de Kevin MacLeod
+              </p>
+              <p>
+                Se usan recortadas, con licencia Creative Commons Atribución{" "}
+                <Enlace href="https://creativecommons.org/licenses/by/4.0/deed.es">
+                  4.0
+                </Enlace>{" "}
+                y, en Tears of Steel,{" "}
+                <Enlace href="https://creativecommons.org/licenses/by/3.0/deed.es">
+                  3.0
+                </Enlace>
+              </p>
+              <p>Las pantallas de las aplicaciones son una recreación</p>
+            </section>
+          </>
+        )}
       </article>
     </>
   );

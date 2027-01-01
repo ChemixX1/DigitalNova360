@@ -5,19 +5,27 @@ import {
   productUrl,
   ready,
   useShop,
+  whatsapp,
 } from "../lib/tienda";
 import type { Combo, Product } from "../lib/tipos";
 import { Artwork, tonoDe } from "../ui/marca";
 import { Enlace } from "../ui/piezas";
 import { useAdd } from "./compra";
-import { BoltFull, ClockFull, Heart, HeartFull, Plus } from "../ui/iconos";
+import {
+  BoltFull,
+  CartPlus,
+  ClockFull,
+  Heart,
+  HeartFull,
+  WhatsApp,
+} from "../ui/iconos";
 
 export function Gusta({ p }: { p: Product }) {
   const { favs, favorite } = useShop();
   const on = favs.includes(p.id);
   return (
     <button
-      className="round like"
+      className="icon like"
       aria-pressed={on}
       aria-label={
         (on ? "Quitar de favoritos " : "Guardar en favoritos ") + p.name
@@ -73,54 +81,89 @@ export const columnas = (n: number) =>
     "--cols": n % 4 && (n % 3 === 0 || n % 4 === 1) ? 3 : 4,
   }) as CSSProperties;
 
-export function Tarjeta({ p }: { p: Product }) {
+/** El precio con lo que incluye y a su lado el botón para llevarlo, para preguntar o la etiqueta si no queda */
+function Pie({
+  price,
+  list,
+  copy,
+  add,
+  ask,
+  name,
+}: {
+  price?: number;
+  list?: number;
+  copy: string;
+  /** Sin esto no se puede agregar */
+  add?: () => void;
+  /** A dónde se pregunta el precio cuando no lo tiene */
+  ask?: string;
+  name: string;
+}) {
   const { money } = useShop();
+  return (
+    <div className="price-row">
+      <p className="price">
+        <strong>{price === undefined ? "Consultar" : money(price)}</strong>
+        {price !== undefined && list! > price && <s>{money(list!)}</s>}
+        <small>{copy}</small>
+      </p>
+      {add ? (
+        <button className="btn main t-lima" aria-label={name} onClick={add}>
+          <CartPlus />
+          <span>Agregar</span>
+        </button>
+      ) : ask ? (
+        <Enlace className="btn main t-lima" aria-label={name} href={ask}>
+          <WhatsApp />
+          <span>Escribir</span>
+        </Enlace>
+      ) : (
+        <span className="agotado">Agotado</span>
+      )}
+    </div>
+  );
+}
+
+export function Tarjeta({ p }: { p: Product }) {
+  const { data } = useShop();
   const add = useAdd();
   const plan = mainPlan(p);
   const on = plan && ready(plan);
   return (
-    <article
-      className={"card t-" + tonoDe(p.id)}
-      data-off={(plan && !on) || undefined}
-    >
+    <article className={"card t-" + tonoDe(p.id)}>
       <div className="cover">
         <Artwork id={p.id} name={p.name} clip="hover" />
+        <Gusta p={p} />
       </div>
       <div className="card-body">
         <h3>
           <Enlace href={productUrl(p.id)}>{p.name}</Enlace>
         </h3>
-        <div className="meta">
-          <span>{plan?.label ?? categoryName(p.category)}</span>
-          <Entrega p={p} />
-        </div>
-        {/* Solo cuando la tarjeta ocupa todo el ancho */}
-        <p className="card-copy">{p.description}</p>
-        <div className="price-row">
-          <span className="price">
-            <strong>
-              {!plan ? "Consultar" : on ? money(plan.price) : "Agotado"}
-            </strong>
-            {on && plan.price < plan.list && <s>{money(plan.list)}</s>}
-          </span>
-          <Gusta p={p} />
-          {on && (
-            <button
-              className="round add"
-              aria-label={"Agregar " + p.name + " al carrito"}
-              onClick={() => add({ plan: plan.id, qty: 1, note: "" })}
-            >
-              <Plus />
-            </button>
-          )}
-        </div>
+        <Pie
+          price={plan?.price}
+          list={plan?.list}
+          copy={plan?.label ?? categoryName(p.category)}
+          name={
+            plan
+              ? "Agregar " + p.name + " al carrito"
+              : "Escribir por WhatsApp para saber el precio de " + p.name
+          }
+          add={on ? () => add({ plan: plan.id, qty: 1, note: "" }) : undefined}
+          ask={
+            plan
+              ? undefined
+              : whatsapp(
+                  data.config.whatsapp,
+                  "Hola, quiero saber el precio de " + p.name,
+                )
+          }
+        />
       </div>
     </article>
   );
 }
 
 export function TarjetaCombo({ c }: { c: Combo }) {
-  const { money } = useShop();
   const add = useAdd();
   return (
     <article className="card combo">
@@ -131,22 +174,14 @@ export function TarjetaCombo({ c }: { c: Combo }) {
       </div>
       <div className="card-body">
         <h3>{c.name}</h3>
-        <p className="meta">{c.items.map((i) => i.name).join(" + ")}</p>
-        <div className="price-row">
-          <span className="price">
-            <strong>{c.ready ? money(c.price) : "Agotado"}</strong>
-            {c.ready && c.price < c.list && <s>{money(c.list)}</s>}
-          </span>
-          {c.ready && (
-            <button
-              className="round add"
-              aria-label={"Agregar combo " + c.name}
-              onClick={() => add({ combo: c.id, note: "" })}
-            >
-              <Plus />
-            </button>
-          )}
-        </div>
+        <p className="card-copy">{c.items.map((i) => i.name).join(" + ")}</p>
+        <Pie
+          price={c.price}
+          list={c.list}
+          copy={c.items.length + " plataformas"}
+          name={"Agregar combo " + c.name}
+          add={c.ready ? () => add({ combo: c.id, note: "" }) : undefined}
+        />
       </div>
     </article>
   );

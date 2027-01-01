@@ -1,0 +1,99 @@
+{
+  "fps": 24,
+  "pulso": 12,
+  "llega": 48,
+  "tramo": 144,
+  "toca": 12,
+  "abre": 24,
+  "play": 46,
+  "cierra": 120,
+  "boton": [-0.26, 0.1],
+  "botonPlay": [-0.365, -0.1],
+  "apps": [
+    {
+      "id": "netflix",
+      "tipo": "Película",
+      "titulo": "Charge",
+      "lista": "Tendencias ahora",
+      "portada": ["charge", 125.3],
+      "escenas": [
+        ["charge", 84.0, 24],
+        ["charge", 87.3, 12],
+        ["charge", 103.9, 36]
+      ]
+    },
+    {
+      "id": "disney",
+      "tipo": "Película",
+      "titulo": "Spring",
+      "lista": "Aventuras para todos",
+      "portada": ["spring", 248.35],
+      "escenas": [
+        ["spring", 216.9, 24],
+        ["spring", 230.3, 24],
+        ["spring", 389.4, 24]
+      ]
+    },
+    {
+      "id": "spotify",
+      "tipo": "Canción",
+      "titulo": "Latin Industries",
+      "autor": "Kevin MacLeod",
+      "portada": ["sprite", 40.55],
+      "escenas": [["sprite", 40.55, 30]]
+    },
+    {
+      "id": "crunchyroll",
+      "tipo": "Nuevo episodio",
+      "titulo": "Wing It!",
+      "lista": "Estrenos de la temporada",
+      "portada": ["wing", 159.35],
+      "escenas": [
+        ["wing", 131.0, 12],
+        ["wing", 135.2, 30],
+        ["wing", 142.75, 30]
+      ]
+    }
+  ],
+  "afiches": {
+    "netflix": [
+      ["tos", 63],
+      ["sprite", 304],
+      ["tos", 387],
+      ["charge", 20],
+      ["tos", 522],
+      ["spring", 240]
+    ],
+    "disney": [
+      ["sprite", 72],
+      ["wing", 92],
+      ["spring", 356],
+      ["sprite", 176],
+      ["wing", 16],
+      ["spring", 391]
+    ],
+    "crunchyroll": [
+      ["wing", 44],
+      ["sprite", 408],
+      ["wing", 143],
+      ["spring", 252],
+      ["wing", 160],
+      ["sprite", 360]
+    ]
+  },
+  "cancion": {
+    "ppm": 122,
+    "primero": 0.0549,
+    "compas": 83
+  },
+  "mosaico": {
+    "prime": ["tos", 72],
+    "hbo": ["spring", 120],
+    "youtube": ["wing", 44.2],
+    "dgo": ["tos", 215.6],
+    "netflix": ["charge", 105.0],
+    "disney": ["spring", 390.6],
+    "spotify": ["sprite", 41.0],
+    "crunchyroll": ["wing", 135.7]
+  }
+}

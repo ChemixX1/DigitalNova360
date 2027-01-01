@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import express from "express";
 import { setupApi, activeAds, adShape } from "../server/api.mjs";
-import { DAY, HOUR, createVault, readPayment } from "../server/util.mjs";
+import { createVault } from "../server/cifrado.mjs";
+import { DAY, HOUR, readPayment } from "../server/util.mjs";
 import ads from "../server/ads.json" with { type: "json" };
 
 const NETFLIX = "netflix-personal-4k-premium";
@@ -704,14 +705,16 @@ test("Los anuncios guardados pasan a carteles sin perder lo editado", async (t) 
     );
   const before = open();
   assert.deepEqual([...saved(before).values()], ads);
-  before.db.exec(`DELETE FROM ads WHERE id IN ('musica','grupo');
-    DELETE FROM settings WHERE key='carteles'`);
+  before.db.exec(`DELETE FROM ads WHERE id IN ('musica','revende');
+    DELETE FROM settings WHERE key IN ('carteles','revende','recarga')`);
+  const put = ({ db }, a) =>
+    db
+      .prepare("INSERT OR REPLACE INTO ads VALUES(?,?)")
+      .run(a.id, JSON.stringify(a));
   const old = (id, change) => {
     const a = { ...ads[1], id, ...change };
     delete a.word;
-    before.db
-      .prepare("INSERT OR REPLACE INTO ads VALUES(?,?)")
-      .run(id, JSON.stringify(a));
+    put(before, a);
   };
   old("inicio", { title: "Título viejo", art: "nova" });
   old("crea", {
@@ -721,15 +724,33 @@ test("Los anuncios guardados pasan a carteles sin perder lo editado", async (t) 
     revision: 3,
   });
   old("a-propio", { title: "Mi promoción", art: "regalo" });
+  old("entrada", { slot: "modal", title: "¡Bienvenido!", art: "comunidad" });
+  old("grupo", { title: "Súmate a la comunidad", art: "comunidad" });
   before.db.close();
 
   const after = open();
   const now = saved(after);
   assert.deepEqual(now.get("inicio"), ads[1]);
+  assert.deepEqual(now.get("entrada"), ads[0]);
   assert.equal(now.get("crea").title, "Mi título");
   assert.equal(now.get("crea").art, "edicion");
   assert.equal(now.get("a-propio").art, "regalo");
   assert.ok(now.has("musica") && !now.has("grupo"));
+  const revende = ads.find((a) => a.id === "revende");
+  assert.deepEqual(now.get("revende"), revende);
   for (const a of now.values()) assert.ok(adShape.safeParse(a).success, a.id);
+
+  // El de la comunidad y la ventana de entrada se quedan si alguien los editó
+  after.db.exec(`DELETE FROM ads WHERE id='revende';
+    DELETE FROM settings WHERE key IN ('revende','recarga')`);
+  const grupo = { ...revende, id: "grupo", title: "Mi grupo", revision: 2 };
+  const entrada = { ...ads[0], title: "Mi saludo", revision: 2 };
+  put(after, grupo);
+  put(after, entrada);
   after.db.close();
+  const last = open();
+  assert.deepEqual(saved(last).get("grupo"), grupo);
+  assert.deepEqual(saved(last).get("entrada"), entrada);
+  assert.ok(!saved(last).has("revende"));
+  last.db.close();
 });

@@ -1,10 +1,78 @@
 /* Portada */
 .hero {
+  --lado: clamp(32px, 4.6vw, 68px);
   display: flex;
   align-items: center;
   min-height: clamp(380px, 32.6vw, 470px);
-  padding: 40px clamp(32px, 4.6vw, 68px);
+  padding: 34px var(--lado) 56px;
   border-radius: 28px;
+}
+/* El robot asoma por arriba del anuncio: el que se recorta es el fondo */
+.hero.anuncio {
+  overflow: visible;
+}
+.hero > .cartel {
+  border-radius: inherit;
+}
+.estelar {
+  position: absolute;
+  right: 6px;
+  bottom: 0;
+  width: 57%;
+  height: calc(100% + 46px);
+  pointer-events: none;
+}
+.estelar > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 100% 100%;
+}
+.estelar > video {
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.estelar[data-listo] > img {
+  visibility: hidden;
+}
+/* En las pantallas medianas se corre un poco, así la tablet no queda detrás de los mandos */
+@media (600px < width <= 1180px) {
+  .estelar {
+    right: -16px;
+    width: 52%;
+    height: calc(100% + 30px);
+  }
+  .mandos {
+    top: 14px;
+    right: 14px;
+  }
+}
+.mandos {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 1;
+  display: flex;
+  padding: 0 3px;
+  border-radius: 20px;
+  background: #050a00b8;
+  color: #fff;
+  backdrop-filter: blur(10px);
+}
+.mandos .icon {
+  width: 38px;
+  height: 38px;
+}
+.mandos .icon:hover {
+  color: inherit;
+  scale: 1.15;
+}
+.mandos svg {
+  width: 19px;
+  height: 19px;
 }
 .hero-copy {
   position: relative;
@@ -27,14 +95,20 @@
   margin: 18px 0 28px;
   font-size: 18px;
 }
+/* La paginación arranca donde empiezan el título y los botones */
 .slide-controls {
   position: absolute;
   bottom: 22px;
-  left: calc(clamp(32px, 4.6vw, 68px) - 10px);
+  left: var(--lado);
   z-index: 1;
   display: flex;
   align-items: center;
   gap: 2px;
+  padding: 0 4px;
+  border-radius: 20px;
+  background: #050a00b8;
+  color: #fff;
+  backdrop-filter: blur(10px);
 }
 .slide-controls .icon {
   width: 36px;
@@ -42,7 +116,8 @@
   border-radius: 11px;
 }
 .slide-controls .icon:hover {
-  background: #ffffff2e;
+  color: inherit;
+  scale: 1.2;
 }
 .bullets {
   display: flex;
@@ -82,77 +157,311 @@
   align-content: end;
   overflow: hidden;
   aspect-ratio: 960 / 673;
-  padding: 0 7% 5.5%;
+  padding: 0 6.5% 5.5%;
   border-radius: 22px;
-  background: color-mix(in srgb, var(--a) 45%, #000);
+  background: var(--hondo);
   color: #fff;
   text-decoration: none;
   container-type: inline-size;
 }
-/* Los objetos quedan arriba a la derecha y el nombre abajo a la izquierda */
-.tile img {
+/* Lo más hondo de cada foto, donde se apoya el nombre */
+[data-de="plataformas"] {
+  --hondo: #1c0309;
+}
+:is([data-de="cursos"], [data-de="aprende"]) {
+  --hondo: #030b22;
+}
+[data-de="herramientas"] {
+  --hondo: #01171d;
+}
+[data-de="recursos"] {
+  --hondo: #1d0c01;
+}
+[data-de="revende"] {
+  --hondo: #20020f;
+}
+[data-de="recarga"] {
+  --hondo: #010201;
+}
+.foto {
   position: absolute;
   inset: 0;
   z-index: -1;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 100% 0;
+  object-position: 50% 0;
 }
-.tile:hover {
-  box-shadow: 0 20px 36px -20px var(--b);
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 0;
+  z-index: -1;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--hondo) 78%, transparent) 46%,
+    var(--hondo) 82%
+  );
 }
-.tile:hover img {
+:is(.tile, .promo):hover .foto {
   transform: scale(1.05);
 }
-/* Letra de cartel, gruesa y un poco inclinada */
 .rotulo {
-  justify-self: start;
   display: grid;
-  transform: rotate(-4deg);
-  transform-origin: 0 100%;
-  text-shadow: 0 1px 14px #0009;
+  gap: 3px;
 }
 .rotulo b {
   font:
-    1000 clamp(16px, 9.2cqi, 34px) / 1 DM,
+    800 clamp(15px, 8.4cqi, 32px) / 1.05 Montserrat,
+    DM,
     sans-serif;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
   text-transform: uppercase;
 }
 .rotulo small {
-  font-size: clamp(13px, 5cqi, 17px);
+  font-size: clamp(12.5px, 4.8cqi, 17px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Marcas en blanco sobre una franja negra de lado a lado. Con menos movimiento quedan quietas y se corren a mano */
+.marcas {
+  --hueco: clamp(34px, 3.9vw, 62px);
+  position: relative;
+  z-index: 3;
+  align-self: center;
+  width: 100vw;
+  margin-top: clamp(40px, 4.6vw, 68px);
+}
+.marcas-caja {
+  position: relative;
+  border-block: 1px solid #ffffff1f;
+  background: #0a0c0a;
+  color: #fff;
+}
+.marcas-vista {
+  mask-image: linear-gradient(90deg, #0000, #000 6% 94%, #0000);
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.marcas ul {
+  display: flex;
+  align-items: center;
+  gap: var(--hueco);
+  width: max-content;
+  height: 108px;
+  padding: 0 7vw;
+}
+.marcas ul + ul {
+  display: none;
+}
+.marcas li {
+  --ancho: 130;
+  display: flex;
+  opacity: 0.88;
+}
+.marcas li:hover {
+  opacity: 1;
+  scale: 1.06;
+}
+.marcas .logo {
+  width: calc(var(--ancho) * clamp(0.84px, 0.065vw, 1px));
+  height: auto;
+}
+.marcas .netflix {
+  --ancho: 126;
+}
+.marcas :is(.disney, .canva) {
+  --ancho: 116;
+}
+.marcas .hbo {
+  --ancho: 78;
+}
+.marcas .dgo {
+  --ancho: 62;
+}
+.marcas .junto {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.marcas .junto .logo {
+  --ancho: 40;
+}
+.marcas .junto b {
+  font-size: calc(26 * clamp(0.84px, 0.065vw, 1px));
   font-weight: 700;
+  letter-spacing: -0.045em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marcas-vista {
+    overflow: hidden;
+  }
+  .marcas-tira {
+    display: flex;
+    width: max-content;
+    /* Arranca avanzada, así también hay logos a la izquierda mientras frena */
+    animation: marcas-pasar var(--dura) calc(var(--dura) * -0.25) linear
+      infinite;
+  }
+  .marcas[data-paso] .marcas-tira {
+    animation-play-state: paused;
+  }
+  .marcas ul {
+    padding: 0 var(--hueco) 0 0;
+  }
+  .marcas ul + ul {
+    display: flex;
+  }
+  .marcas li {
+    transition:
+      opacity 0.18s,
+      scale 0.18s;
+  }
+  @keyframes marcas-pasar {
+    to {
+      transform: translateX(var(--corre));
+    }
+  }
+}
+
+/*
+ * El robot trae la franja. Las medidas van en partes del alto de su cuadro:
+ * el piso queda al 94 % y la argolla que sostiene, al 94,4 % del ancho y al 60,7 % del alto
+ */
+.marcas[data-paso="espera"] .marcas-caja {
+  visibility: hidden;
+}
+.marcas[data-paso="viene"] .marcas-caja {
+  border-color: #5fe00f;
+  will-change: transform;
+}
+.tiro {
+  --alto: clamp(172px, 8vw + 132px, 300px);
+  --cable: calc(var(--alto) * 0.34);
+  /* A qué altura engancha el cable en la franja */
+  --gancho: min(50%, var(--alto) * 0.3);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.robot {
+  position: absolute;
+  right: calc(100% + var(--cable));
+  bottom: calc(var(--alto) * -0.062);
+  height: var(--alto);
+  aspect-ratio: 10 / 13;
+  overflow: hidden;
+}
+.robot img {
+  display: block;
+  width: 600%;
+  height: 400%;
+  max-width: none;
+}
+.cable {
+  position: absolute;
+  right: calc(100% + 17px);
+  bottom: var(--gancho);
+  width: calc(var(--cable) + var(--alto) * 0.043 - 17px);
+  height: calc(var(--alto) * 0.331 - var(--gancho));
+  overflow: visible;
+  fill: none;
+}
+.cable path {
+  vector-effect: non-scaling-stroke;
+  stroke: #1d2420;
+  stroke-width: 5px;
+  stroke-linecap: round;
+}
+.cable path + path {
+  stroke: #6be51c;
+  stroke-width: 2px;
+}
+/* La barra esmaltada del frente, con su línea de luz y la argolla del cable */
+.tirador {
+  position: absolute;
+  top: -9px;
+  right: 100%;
+  bottom: -9px;
+  width: 13px;
+  border-radius: 7px;
+  background:
+    linear-gradient(#5fe00f 0 0) 50% 50% / 3px 72% no-repeat,
+    linear-gradient(90deg, #7f8a83, #fbfdfb 36%, #dfe5e1 62%, #75817a);
+  box-shadow: 0 10px 18px -8px #000000a6;
+}
+.tirador::before {
+  content: "";
+  position: absolute;
+  right: 60%;
+  bottom: calc(9px + var(--gancho) - 8px);
+  z-index: -1;
+  width: 16px;
+  height: 16px;
+  border: 4px solid #6d7a73;
+  border-radius: 50%;
 }
 
 /* Catálogo */
-#catalogo {
-  scroll-margin-top: calc(var(--head) + 12px);
-}
 .shop-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px 20px;
-  margin: 34px 0 22px;
+  margin-bottom: 22px;
 }
-.banner + #catalogo .shop-bar {
-  margin-top: 0;
+/* El botón para ordenar y su menú, los dos del mismo ancho, con la letra y los íconos en el mismo negro */
+.orden,
+.orden + .floating {
+  color: #000;
 }
-.filters {
-  display: flex;
-  align-items: center;
-  gap: 18px;
+[data-theme="dark"] :is(.orden, .orden + .floating) {
+  color: #fff;
 }
-.filters select {
-  width: auto;
-  min-height: 42px;
-  border-color: var(--line);
+.orden {
+  gap: 9px;
+  width: 182px;
+  min-height: 50px;
+  padding: 0 13px 0 15px;
+}
+.orden > .insignia,
+.floating > button > .insignia {
+  width: 20px;
+  height: 20px;
+  color: inherit;
+}
+.orden > svg:last-child {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+}
+.orden[aria-expanded="true"] {
+  border-color: var(--lima);
+}
+.orden[aria-expanded="true"] > svg:last-child {
+  rotate: 180deg;
+}
+.orden + .floating {
+  top: calc(100% + 8px);
+  width: 100%;
+  padding: 6px;
+}
+.floating-head {
+  padding: 6px 8px 4px;
+  color: var(--sub);
+  font-size: 13px;
   font-weight: 600;
 }
-.filters select:hover {
-  border-color: var(--field);
+.orden + .floating button {
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 9px;
+  font-weight: 600;
+}
+.orden + .floating [aria-pressed="true"] {
+  background: color-mix(in srgb, var(--b) 16%, transparent);
 }
 .pills,
 .chips {
@@ -174,6 +483,9 @@
   text-decoration: none;
   white-space: nowrap;
 }
+.shop-bar .pills a {
+  min-height: 50px;
+}
 .pills a:hover {
   border-color: var(--field);
 }
@@ -181,6 +493,8 @@
   border-color: transparent;
   background: var(--t);
   color: #fff;
+  font-weight: 700;
+  text-shadow: var(--realce);
 }
 :is(.pills, .chips) a:focus-visible {
   outline-offset: -3px;
@@ -190,42 +504,66 @@
 }
 .chips a {
   min-height: 38px;
-  border-color: #ffffff73;
+  border-color: color-mix(in srgb, var(--sobre, #fff) 45%, transparent);
   background: #0000001f;
 }
 .chips a:hover {
-  border-color: #fff;
+  border-color: var(--sobre, #fff);
 }
 .chips [aria-current] {
-  border-color: #fff;
-  background: #fff;
-  color: #10131a;
+  border-color: transparent;
+  background: var(--boton, #fff);
+  color: var(--letra, #10120f);
 }
 .catalog-blocks {
   display: grid;
   gap: 52px;
+  margin-top: 52px;
 }
 .catalog-blocks > * {
   min-width: 0;
 }
+/* El nombre de la sección en negro, o en blanco si el tema es oscuro, y su ícono en el lima del logo */
 .shop-title {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 13px;
-  margin-bottom: 18px;
+  gap: 10px 12px;
+  margin-bottom: 30px;
+}
+.shop-title > .insignia {
+  width: 42px;
+  height: 42px;
+  color: var(--lima);
+}
+.shop-title h2,
+.combos > h2 {
+  font-family: Montserrat, DM, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
 }
 .shop-title h2 {
-  font-size: 26px;
-  letter-spacing: -0.04em;
+  font-size: clamp(24px, 2.2vw, 31px);
 }
 .block-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin-left: auto;
 }
-.block-actions .link {
-  margin-right: 8px;
+.block-actions .btn {
+  min-height: 50px;
+}
+.block-actions .btn.main {
+  gap: 7px;
+}
+.block-actions .btn.main svg {
+  width: 17px;
+  height: 17px;
+}
+.block-actions .icon + .icon {
+  margin-left: -10px;
 }
 /* Dos filas completas, con cantidad impar la de arriba lleva una tarjeta menos */
 .product-rail {
@@ -238,7 +576,6 @@
 .product-rail[data-n="7"] > :nth-child(-n + 3) {
   --n: 3;
 }
-.product-rail[data-n="4"],
 .product-rail[data-n="5"] > :nth-child(-n + 2) {
   --n: 2;
 }
@@ -252,22 +589,43 @@
   --w: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n) - 1px);
 }
 
+/* Hasta tres productos llevan cada uno su columna, con sitio para los que se agreguen */
+.terna {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
 /* Tarjetas, a lo ancho cuando tienen espacio de sobra */
 .card {
   container: tarjeta / inline-size;
   position: relative;
   display: grid;
-  grid-template: auto 1fr / min(52%, 480px) 1fr;
+  grid-template: auto 1fr / min(52%, 480px) minmax(0, 1fr);
   min-width: 0;
-  border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--card);
   color: var(--text);
   overflow: hidden;
 }
-.card:hover {
-  border-color: color-mix(in srgb, var(--b) 60%, var(--line));
-  box-shadow: 0 22px 34px -24px var(--b);
+/* Los productos van sin borde, solo con una sombra que cae: más pegada se leería como una línea. Sobre el negro los separa su propio fondo */
+.card:not(.combo) {
+  box-shadow: 0 2px 8px 2px #00000040;
+}
+[data-theme="dark"] .card:not(.combo) {
+  background: #161716;
+}
+@media (hover: hover) {
+  .card:hover .art :is(img, video) {
+    scale: 1.06;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card .art :is(img, video) {
+    transition:
+      opacity 0.25s,
+      scale 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
 }
 .cover {
   position: relative;
@@ -277,11 +635,15 @@
   grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 16px 18px 17px;
+  padding: 16px 18px 18px;
 }
 .card h3 {
-  font-size: 17px;
+  margin-bottom: 14px;
+  font-size: 18px;
+  line-height: 1.25;
+}
+.combo h3 {
+  margin-bottom: 0;
 }
 .card h3 a {
   text-decoration: none;
@@ -300,16 +662,47 @@
   outline: 3px solid var(--tx);
   outline-offset: -3px;
 }
+/* En la esquina de la portada. La sombra que baja desde ahí lo separa de cualquier imagen */
+.cover:has(> .like)::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 96px;
+  height: 96px;
+  background: radial-gradient(circle at 100% 0, #000b, #0005 52%, #0000 72%);
+  pointer-events: none;
+}
+.cover > .like {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 1;
+  color: #fff;
+}
+.cover > .like svg {
+  width: 23px;
+  height: 23px;
+  filter: drop-shadow(0 1px 2px #000a);
+}
+.like[aria-pressed="true"] {
+  color: #ff2347;
+}
+.card-copy {
+  display: -webkit-box;
+  margin: 5px 0 14px;
+  color: var(--sub);
+  font-size: 14px;
+  line-height: 1.42;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
 .meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 2px 10px;
+  gap: 2px 16px;
   color: var(--sub);
-}
-.card-copy {
-  display: none;
 }
 .fast {
   display: inline-flex;
@@ -326,68 +719,98 @@
 .fast.now {
   color: var(--ok);
 }
+/* Al pie, separado por una línea: el precio con lo que incluye y el botón */
 .price-row {
   display: flex;
   align-items: center;
-  gap: 9px;
-  min-height: 42px;
+  gap: 8px;
+  min-height: 59px;
   margin-top: auto;
-  padding-top: 8px;
-}
-.price-row strong {
-  font:
-    700 21px/1.2 Manrope,
-    sans-serif;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.price-row > .round {
-  z-index: 1;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
 }
 .price-row > .price {
   flex: 1;
+  min-width: 0;
 }
-.price-row > .like {
-  border-color: transparent;
+.price-row strong {
+  font:
+    800 22px/1.15 Manrope,
+    sans-serif;
+  letter-spacing: -0.035em;
 }
-.like[aria-pressed="true"] {
-  color: #dc1230;
+/* Si lo que incluye no entra en un renglón baja al siguiente, nunca se corta */
+.price-row small {
+  flex-basis: 100%;
+  color: var(--sub);
+  line-height: 1.35;
+  white-space: normal;
+  text-wrap: balance;
 }
-.add {
-  border-color: transparent;
-  background: var(--soft);
+.combo .price-row small {
+  white-space: nowrap;
 }
-.add:hover:not(:disabled),
-.card:hover .add {
-  border-color: transparent;
-  background: var(--t);
+.price-row > .btn {
+  z-index: 1;
+  min-height: 42px;
+  padding: 0 13px;
+  gap: 6px;
+}
+.price-row > .btn svg {
+  width: 19px;
+  height: 19px;
+}
+/* Sin stock, la etiqueta toma el lugar del botón y la portada conserva su color */
+.agotado {
+  padding: 7px 14px 8px;
+  border-radius: 20px;
+  background: #e01530;
   color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
 }
-.card[data-off] .art {
-  filter: grayscale(1);
-}
-/* En una angosta el corazón sube al segundo renglón, encima del botón de agregar */
-@container tarjeta (max-width: 215px) {
-  .card:has(.add) .meta {
-    flex-direction: column;
-    align-items: flex-start;
-    min-height: 44px;
+@container tarjeta (max-width: 250px) {
+  .price-row > .btn {
+    width: 42px;
+    padding: 0;
   }
-  .card:has(.add) .price-row {
-    position: relative;
-  }
-  .card:has(.add) .price-row > .like {
-    position: absolute;
-    right: 0;
-    bottom: calc(100% - 8px);
-  }
-}
-@container tarjeta (max-width: 150px) {
-  .card .price-row > .like {
+  .price-row > .btn span {
     display: none;
   }
+  .price-row:has(> .agotado) {
+    gap: 6px;
+  }
+  .agotado {
+    padding: 4px 8px 5px;
+    font-size: 12px;
+  }
 }
-@container tarjeta (min-width: 440px) {
+@container tarjeta (max-width: 172px) {
+  .card h3 {
+    font-size: 16px;
+    letter-spacing: -0.035em;
+  }
+  .price-row strong {
+    font-size: 20px;
+  }
+  /* Ya no entra junto al precio: se acomoda en el renglón de abajo */
+  .price-row:has(> .agotado) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 6px;
+  }
+  .price-row:has(> .agotado) > .price {
+    display: contents;
+  }
+  .price-row:has(> .agotado) strong {
+    grid-column: 1 / -1;
+  }
+  .agotado {
+    padding-block: 2px 3px;
+  }
+}
+@container tarjeta (min-width: 600px) {
   .card:not(.combo) > .cover {
     grid-area: 1 / 1 / 3 / 2;
   }
@@ -398,32 +821,26 @@
   .card:not(.combo) > .card-body {
     grid-area: 1 / 2 / 3 / 3;
     justify-content: center;
-    gap: 8px;
-    padding: 18px 28px;
+    padding: 22px 28px;
   }
   .card:not(.combo) h3 {
-    font-size: 22px;
+    margin-bottom: 20px;
+    font-size: 25px;
     letter-spacing: -0.035em;
   }
-  .card:not(.combo) .meta {
-    justify-content: flex-start;
-    gap: 4px 16px;
-  }
+  /* Con lugar para dos renglones, así las vecinas quedan parejas */
   .card:not(.combo) .price-row {
+    min-height: 84px;
     margin-top: 0;
+    padding-top: 20px;
   }
 }
 @container tarjeta (min-width: 900px) {
   .card:not(.combo) > .card-body {
-    gap: 12px;
     padding-inline: 48px;
   }
   .card:not(.combo) h3 {
     font-size: 30px;
-  }
-  .card:not(.combo) .card-copy {
-    display: block;
-    font-size: 17px;
   }
 }
 
@@ -434,21 +851,14 @@
   border-radius: 28px;
 }
 .combos > h2 {
-  font-size: 30px;
-  letter-spacing: -0.04em;
+  font-size: 28px;
 }
 .combos > p {
-  margin: 4px 0 22px;
+  margin: 4px 0 28px;
   font-size: 17px;
 }
 .combos .grid {
   --n: 3;
-}
-.combos .card {
-  border-color: transparent;
-}
-.combos .card:hover {
-  box-shadow: 0 24px 40px -22px #000000a6;
 }
 .combo .cover {
   display: flex;
@@ -470,32 +880,218 @@
 .combo :is(.t-disney, .t-hbo, .t-dgo, .t-youtube, .t-canva, .t-capcut) img {
   object-position: 0;
 }
+/* Como los accesos a cada sección, a lo ancho: los equipos a la derecha y el texto abajo a la izquierda */
 .promo {
   display: grid;
-  align-content: center;
+  align-content: end;
   justify-items: start;
-  gap: 4px;
-  min-height: 226px;
-  padding: 30px 36px;
-  border-radius: 26px;
+  gap: 16px;
+  aspect-ratio: 2.2;
+  padding: 0 clamp(26px, 2.6vw, 38px) clamp(24px, 2.4vw, 34px);
+  border-radius: 22px;
+  color: #fff;
   text-decoration: none;
+  container-type: inline-size;
 }
-.promo b {
-  --size: 30px;
+.promo[data-de] {
+  background: var(--hondo);
 }
-.promo > span {
-  position: relative;
-  z-index: 1;
-  max-width: 25ch;
+.promo[data-de]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, var(--hondo), transparent 52%);
+}
+.promo .rotulo {
+  gap: 8px;
+  max-width: 39cqi;
+}
+.promo .rotulo b {
+  font-size: clamp(20px, 5.8cqi, 40px);
+}
+.promo .rotulo b > span {
+  display: block;
+}
+.promo .rotulo small {
+  font-size: clamp(13px, 2.8cqi, 17px);
+  line-height: 1.4;
   text-wrap: balance;
 }
-.promo .btn {
-  position: relative;
-  z-index: 1;
-  margin-top: 14px;
+@media (hover: hover) {
+  .promo:hover .btn {
+    scale: 1.045;
+  }
 }
-.promo:hover .btn {
-  background: #e8ecf5;
+
+/* La ventana de entrada: la foto de lado a lado y el texto a la izquierda */
+.modal.entrada {
+  width: min(900px, calc(100vw - 32px));
+  border-radius: 28px;
+  background: var(--hondo, #0b0d0a);
+  color: #fff;
+  box-shadow: 0 40px 90px -30px #000;
+}
+.entrada > .modal-in {
+  position: relative;
+  isolation: isolate;
+  align-content: center;
+  justify-items: start;
+  gap: 0;
+  min-height: min(506px, calc(100dvh - 24px));
+  padding: 40px 52px;
+}
+.entrada .lienzo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: none;
+}
+.entrada .lienzo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    var(--hondo, #0b0d0a) 16%,
+    transparent 54%
+  );
+}
+.entrada .foto {
+  object-position: 100% 62%;
+}
+.entrada .modal-head .icon {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  border-radius: 50%;
+  background: #050a00b8;
+  color: #fff;
+  backdrop-filter: blur(10px);
+}
+.entrada h2 {
+  font:
+    800 46px/1.04 Montserrat,
+    DM,
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.entrada h2 > span {
+  display: block;
+}
+.entrada .modal-in > p {
+  max-width: 27ch;
+  margin: 14px 0 20px;
+  font-size: 17px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+/* Lo que se recarga y, en el lima de la marca, lo que se recibe */
+.bonos {
+  width: 296px;
+  margin-bottom: 26px;
+  font-variant-numeric: tabular-nums;
+}
+.bonos th {
+  padding-block: 0 8px;
+  color: #ffffffb3;
+}
+.bonos td {
+  padding-block: 9px;
+  border-color: #ffffff2e;
+  font:
+    700 23px/1.2 Manrope,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.bonos :is(th, td):last-child {
+  width: 58%;
+}
+.bonos td:last-child {
+  color: #a5f52f;
+  font-size: 32px;
+  font-weight: 800;
+}
+.bonos svg {
+  width: 20px;
+  height: 20px;
+  margin-right: 14px;
+  color: #fff;
+  vertical-align: 3px;
+}
+/* Acostado entra lo mismo, más junto */
+@media (max-width: 860px) and (orientation: landscape), (max-height: 520px) {
+  .entrada > .modal-in {
+    padding: 18px 32px;
+  }
+  .entrada h2 {
+    font-size: 32px;
+  }
+  .entrada .modal-in > p {
+    margin: 6px 0 10px;
+    font-size: 15px;
+  }
+  .bonos {
+    width: 246px;
+    margin-bottom: 14px;
+  }
+  .bonos td {
+    padding-block: 4px;
+    font-size: 19px;
+  }
+  .bonos td:last-child {
+    font-size: 25px;
+  }
+}
+/* En una pantalla angosta la foto queda arriba, más cerca, y se pierde hacia el texto */
+@media (max-width: 860px) and (orientation: portrait), (max-width: 560px) {
+  .modal.entrada {
+    width: min(430px, calc(100vw - 24px));
+  }
+  .entrada > .modal-in {
+    min-height: 0;
+    padding: 0 24px 24px;
+  }
+  .entrada .lienzo {
+    inset: 0 0 auto;
+    aspect-ratio: 1.36;
+  }
+  .entrada .lienzo::after {
+    background: linear-gradient(transparent 76%, var(--hondo, #0b0d0a) 98%);
+  }
+  .entrada .foto {
+    inset: auto 0 0 auto;
+    width: auto;
+    height: 134%;
+    translate: 0 5.3%;
+  }
+  .entrada .modal-head {
+    padding-top: 82%;
+  }
+  .entrada h2 {
+    font-size: clamp(29px, 9.4vw, 38px);
+  }
+  .entrada .modal-in > p {
+    max-width: none;
+    margin: 8px 0 14px;
+    font-size: 16px;
+  }
+  .bonos {
+    width: 100%;
+    margin-bottom: 18px;
+  }
+  .bonos td {
+    padding-block: 5px;
+    font-size: 21px;
+  }
+  .bonos td:last-child {
+    font-size: 29px;
+  }
+  .entrada .modal-in > .btn {
+    width: 100%;
+    min-height: 48px;
+  }
 }
 
 /* Producto */
@@ -550,15 +1146,16 @@
 }
 .stage .like {
   position: absolute;
-  top: 20px;
-  right: 20px;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  background: #fffffff2;
+  top: 18px;
+  right: 18px;
+  width: 48px;
+  height: 48px;
+  color: #fff;
 }
-.stage .like:not([aria-pressed="true"]) {
-  color: #10131a;
+.stage .like svg {
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 1px 5px #000a);
 }
 .buy {
   grid-area: buy;
@@ -630,7 +1227,7 @@
   background: var(--line);
 }
 .score .on {
-  background: var(--t);
+  background: var(--l);
 }
 
 /* Compra */
@@ -652,9 +1249,9 @@
   border-color: var(--field);
 }
 .plans label:has(:checked) {
-  border-color: var(--t);
+  border-color: var(--l);
   background: color-mix(in srgb, var(--t) 7%, var(--card));
-  box-shadow: inset 0 0 0 1px var(--t);
+  box-shadow: inset 0 0 0 1px var(--l);
 }
 .plans label:has(:focus-visible) {
   outline: 3px solid var(--tx);
@@ -861,9 +1458,9 @@
     --col: calc((100% - 40px) / 3);
     display: grid;
     grid: repeat(2, auto) / auto-flow var(--col);
-    /* Deja sitio a la sombra de las tarjetas */
-    margin: -10px -14px -26px;
-    padding: 10px 14px 26px;
+    /* Deja sitio al contorno de la tarjeta enfocada */
+    margin: -10px -14px;
+    padding: 10px 14px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: 14px;
@@ -897,16 +1494,17 @@
 /* La portada se para: el texto arriba y el equipo abajo */
 @media (max-width: 600px) {
   .hero {
+    --lado: 24px;
     align-items: flex-start;
-    min-height: clamp(500px, 138vw, 640px);
-    padding: 28px 24px;
+    min-height: clamp(550px, 152vw, 700px);
+    padding: 28px var(--lado);
     border-radius: 24px;
   }
   .hero-copy {
     flex: 1;
   }
   .hero h1 {
-    --size: clamp(25px, 8.1vw, 46px);
+    --size: clamp(22px, 7.7vw, 46px);
   }
   .hero-copy p {
     margin: 12px 0 20px;
@@ -915,13 +1513,46 @@
   .hero .btn {
     padding: 0 12px;
   }
+  /* Con el dedo se pasa de lado: quedan solo los puntos, y los mandos del video del otro lado */
   .slide-controls {
-    bottom: 14px;
-    left: 50%;
-    padding: 4px;
-    border-radius: 15px;
-    background: #080c1899;
-    transform: translateX(-50%);
+    bottom: 12px;
+    padding: 0 6px;
+  }
+  .slide-controls .icon {
+    display: none;
+  }
+  /* El robot ocupa todo el ancho y su base se funde con el fondo, donde van los mandos */
+  .estelar {
+    inset: auto 0 46px;
+    width: min(100%, 440px);
+    height: auto;
+    aspect-ratio: 816 / 704;
+    margin-inline: auto;
+    mask-image: linear-gradient(#000 90%, #0000 99%);
+  }
+  .mandos {
+    inset: auto 10px 12px auto;
+  }
+  .mandos .icon {
+    width: clamp(32px, 10vw, 40px);
+    height: 36px;
+  }
+}
+/* El botón para ordenar baja a su renglón, de un lado, y Ver todas del otro */
+/* Ver todas queda junto al título y el orden baja a su propio renglón, a todo el ancho */
+@media (max-width: 500px) {
+  .block-actions:has(.orden) {
+    display: contents;
+  }
+  .block-actions:has(.orden) > .btn {
+    margin-left: auto;
+  }
+  .block-actions > .drop {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .block-actions .orden {
+    width: 100%;
   }
 }
 @media (max-width: 374px), (600px < width <= 900px) {
@@ -938,54 +1569,116 @@
     aspect-ratio: 1.02;
     border-radius: 18px;
   }
-  /* La foto termina antes y se funde con el color, así el nombre no pisa los objetos */
-  .tile img {
-    height: 92%;
+  /* La foto termina antes y se funde con el color: entra completa y el nombre no la pisa */
+  .tile .foto {
+    height: 86%;
     mask-image: linear-gradient(#000 78%, transparent);
   }
   .shop-bar {
-    margin: 24px 0 18px;
+    margin-bottom: 18px;
   }
-  .shop-bar > p {
-    display: none;
-  }
-  .filters {
-    flex: 1;
-    justify-content: space-between;
-    gap: 10px;
+  .shop-bar :is(.pills a, .orden) {
+    min-height: 46px;
   }
   .catalog-blocks {
     gap: 40px;
+    margin-top: 36px;
+  }
+  .shop-title {
+    gap: 12px 9px;
+    margin-bottom: 24px;
+  }
+  .shop-title > .insignia {
+    width: 30px;
+    height: 30px;
   }
   .shop-title h2 {
-    font-size: 23px;
+    font-size: clamp(18px, 5.2vw, 21px);
   }
+  .block-actions {
+    gap: 8px;
+  }
+  .block-actions .btn {
+    min-height: 46px;
+    padding: 0 12px;
+  }
+  .block-actions .orden {
+    padding: 0 13px 0 15px;
+  }
+  .orden + .floating.end {
+    left: 0;
+    right: auto;
+  }
+  /* De a dos por fila y hacia abajo, sin deslizar de lado */
   .product-rail {
-    --col: min(66%, 264px);
-    gap: 14px;
+    grid: auto / repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
   }
-  .block-actions .round {
+  .block-actions .icon {
     display: none;
   }
   .grid {
     --n: 2;
     --gap: 12px;
   }
+  .terna {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .combos .grid {
     --n: 1;
   }
-  .grid .card-body {
+  /* El que queda sin pareja va a lo ancho, con la foto al lado, así no deja un hueco */
+  :is(.product-rail, .terna) > :nth-child(odd):last-child {
+    display: grid;
+    grid-template-columns: 45% minmax(0, 1fr);
+    grid-column: 1 / -1;
+
+    .cover {
+      grid-area: 1 / 1 / 3 / 2;
+    }
+    .art {
+      width: 100%;
+      min-height: 100%;
+    }
+    /* Lo que se recorta es el lado que no lleva el nombre */
+    .art :is(img, video) {
+      object-position: right;
+    }
+    &:is(.t-canva, .t-dgo, .t-disney, .t-hbo, .t-youtube) .art :is(img, video) {
+      object-position: left;
+    }
+    .card-body {
+      grid-area: 1 / 2 / 3 / 3;
+    }
+  }
+  .card-body {
     padding: 12px 13px 13px;
   }
-  .grid .card h3 {
+  .card h3 {
     font-size: 15.5px;
   }
-  .grid .meta {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
+  .card-copy {
+    font-size: 13px;
   }
-  .grid .price-row strong {
+  .cover > .like {
+    top: -1px;
+    right: -1px;
+  }
+  .cover > .like svg {
+    width: 19px;
+    height: 19px;
+  }
+  .cover:has(> .like)::after {
+    width: 74px;
+    height: 74px;
+  }
+  .price-row small {
+    font-size: 12.5px;
+  }
+  .price-row strong {
     font-size: 18px;
   }
   .combos {
@@ -997,18 +1690,10 @@
     mask-image: linear-gradient(90deg, transparent 64%, #000);
   }
   .combos > h2 {
-    font-size: 25px;
+    font-size: 22px;
   }
   .promo {
-    min-height: 196px;
-    padding: 24px;
-    border-radius: 22px;
-  }
-  .promo b {
-    --size: clamp(20px, 6.2vw, 26px);
-  }
-  .promo > span {
-    max-width: 19ch;
+    border-radius: 18px;
   }
   .detail {
     grid-template-rows: 280px;
@@ -1021,8 +1706,8 @@
     border-radius: 18px;
   }
   .stage .like {
-    top: 14px;
-    right: 14px;
+    top: 5px;
+    right: 5px;
   }
   .buy h1 {
     font-size: 26px;
@@ -1036,5 +1721,98 @@
   }
   .line > div:not(.art, .stepper, .row) {
     flex-basis: 52%;
+  }
+}
+/* Uno debajo del otro, más bajos */
+@media (max-width: 930px) {
+  .promo {
+    aspect-ratio: 2.6;
+    padding: 0 36px 32px;
+  }
+  .promo .foto {
+    object-position: 50% 6%;
+  }
+}
+/* En el celular los equipos quedan arriba, el texto debajo y el botón solo con su flecha */
+@media (max-width: 600px) {
+  .promo {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 14px;
+    aspect-ratio: 1.36;
+    padding: 0 18px 18px;
+  }
+  .promo .foto {
+    height: 88%;
+    object-position: 100% 0;
+  }
+  .promo[data-de]::after {
+    inset: 52% 0 0;
+    background: linear-gradient(
+      transparent,
+      color-mix(in srgb, var(--hondo) 82%, transparent) 42%,
+      var(--hondo) 76%
+    );
+  }
+  .promo .rotulo {
+    gap: 3px;
+    max-width: none;
+  }
+  .promo .rotulo b {
+    font-size: clamp(16px, 6.3cqi, 26px);
+  }
+  .promo .rotulo b > span {
+    display: inline;
+  }
+  .promo .btn {
+    width: 42px;
+    min-height: 42px;
+    padding: 0;
+  }
+  .promo .btn > span {
+    position: absolute;
+    opacity: 0;
+  }
+}
+@media (max-width: 500px) {
+  /* Baja lo mismo que la portada, así se la ve entera */
+  :is(.product-rail, .terna) > :nth-child(odd):last-child {
+    h3 {
+      margin-bottom: 11px;
+    }
+    .price-row > .btn {
+      width: 42px;
+      padding: 0;
+    }
+    .price-row > .btn span {
+      display: none;
+    }
+  }
+}
+@media (max-width: 374px) {
+  .card-body {
+    padding: 11px 11px 12px;
+  }
+  .price-row {
+    gap: 5px;
+  }
+  .price-row strong {
+    font-size: 16.5px;
+  }
+  .price-row small {
+    font-size: 11.5px;
+  }
+  .shop-title {
+    gap: 12px 7px;
+  }
+  .shop-title > .insignia {
+    width: 26px;
+    height: 26px;
+  }
+  .shop-title h2 {
+    font-size: 16px;
+  }
+  .block-actions .btn.main {
+    padding: 0 10px;
   }
 }

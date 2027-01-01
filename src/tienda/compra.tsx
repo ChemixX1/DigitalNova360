@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api, ready, useShop, whatsapp } from "../lib/tienda";
+import { api, doorUrl, ready, useShop, whatsapp } from "../lib/tienda";
 import type { Line, Product } from "../lib/tipos";
 import { Campo, Cantidad, Enlace } from "../ui/piezas";
 import { ShoppingCart, Tag } from "../ui/iconos";
@@ -44,7 +44,7 @@ export function Pagar({
   done?: () => void;
   children?: React.ReactNode;
 }) {
-  const { data, money, open, go, save, busy, notify } = useShop();
+  const { data, money, path, go, save, busy, notify } = useShop();
   const [typing, setTyping] = useState(false);
   const [code, setCode] = useState("");
   const key = JSON.stringify(lines);
@@ -117,9 +117,9 @@ export function Pagar({
         <strong>{money(pay)}</strong>
       </div>
       {!data.user ? (
-        <button className="btn main big" onClick={() => open("ingresar")}>
+        <Enlace className="btn main big" href={doorUrl("ingresar", path)}>
           Ingresar para comprar
-        </button>
+        </Enlace>
       ) : missing > 0 ? (
         <>
           <p className="alert warn">Te faltan {money(missing)} de saldo</p>

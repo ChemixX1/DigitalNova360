@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { cents, longDate, payText, soles } from "../lib/tienda";
+import { cents, longDate, payText, soles, useShop } from "../lib/tienda";
 import type { PanelData } from "../lib/tipos";
 import { Campo, Dato, Enlace, Modal, Tabla } from "../ui/piezas";
 import { Encabezado, appNames, memberText, usePanel } from "./base";
-import { phoneState } from "./resumen";
+import { phoneState, tones } from "./resumen";
 import { Check, X } from "../ui/iconos";
 import { Download, Key, PhoneDuo, TestTube } from "./iconos";
 
@@ -25,6 +25,7 @@ const states: Record<string, [string, string]> = {
 
 function Telefono() {
   const { d, act, ask, busy } = usePanel();
+  const { notify } = useShop();
   const [key, setKey] = useState("");
   const [testing, setTesting] = useState(false);
   const { hook } = d;
@@ -36,9 +37,7 @@ function Telefono() {
   return (
     <section className="box stack" aria-label="Teléfono de pagos">
       <div className="phone">
-        <span className={"mark " + tone}>
-          <PhoneDuo />
-        </span>
+        <PhoneDuo className={"insignia " + tones[tone]} />
         <div>
           <h2>{text}</h2>
           {hook.ready && hook.seen && (
@@ -49,7 +48,16 @@ function Telefono() {
           )}
         </div>
         <div className="row">
-          <a className="btn" href="/api/panel/app" download>
+          <a
+            className="btn"
+            href="/api/panel/app"
+            download
+            onClick={(e) => {
+              if (import.meta.env.MODE !== "muestra") return;
+              e.preventDefault();
+              notify("La app se descarga desde la tienda real");
+            }}
+          >
             <Download />
             Descargar APK
           </a>

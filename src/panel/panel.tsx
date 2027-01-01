@@ -72,7 +72,7 @@ const groups: [string, Section[]][] = [
         name: "Entregas",
         icon: DeliveryDuo,
         de: "recursos",
-        tono: "azul",
+        tono: "lima",
         view: () => <Entregas />,
         count: (d) =>
           d.accesses.filter((a) => a.todo || a.state === "preparando").length,
@@ -173,7 +173,7 @@ const groups: [string, Section[]][] = [
         name: "Clientes",
         icon: UsersDuo,
         de: "comunidad",
-        tono: "cian",
+        tono: "turquesa",
         view: () => <Clientes />,
       },
       {
@@ -199,7 +199,7 @@ const sections = groups.flatMap(([, list]) => list);
 const toneOf = (s: Section) => s.tono ?? tonos[s.de];
 
 function Entrada() {
-  const { save, busy, error } = useShop();
+  const { data, save, busy, error } = useShop();
   const [key, setKey] = useState("");
   return (
     <main className={"panel-login " + pantalla("panel")}>
@@ -220,7 +220,11 @@ function Entrada() {
         )}
         <Campo
           label="Clave del panel"
-          hint="Está en el archivo .data/panel.txt del servidor"
+          hint={
+            data.demo
+              ? "Para probar usa demo-nova360"
+              : "Está en el archivo .data/panel.txt del servidor"
+          }
         >
           <input
             type="password"
@@ -305,7 +309,7 @@ export default function Panel() {
         <Enlace
           href="/panel"
           className="home"
-          aria-label="Digital Nova360, resumen del panel"
+          aria-label="Digital Nova360, tu mundo digital en un solo lugar, resumen del panel"
         >
           <Brand />
         </Enlace>

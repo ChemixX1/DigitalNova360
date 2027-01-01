@@ -8,7 +8,9 @@ import { AlertFull } from "./iconos";
 
 /** Minutos sin señal del teléfono a partir de los que se avisa, reporta cada 15 */
 export const phoneLate = 40;
-export function phoneState(d: PanelData): ["ok" | "warn" | "bad", string] {
+/** Color del ícono según su urgencia */
+export const tones = { ok: "t-verde", warn: "t-ambar", bad: "t-rojo" };
+export function phoneState(d: PanelData): [keyof typeof tones, string] {
   const { hook } = d;
   if (!hook.ready) return ["warn", "Conecta el teléfono que recibe los pagos"];
   if (!hook.seen) return ["warn", "El teléfono aún no se conecta"];
@@ -166,10 +168,14 @@ export function Resumen() {
             {todo.map((t) => (
               <li key={t.text}>
                 <Enlace href={t.to}>
-                  <i className={"mark " + t.tone}>
-                    {t.tone === "bad" ? <AlertFull /> : <ClockFull />}
-                  </i>
-                  {t.tone === "bad" && <span className="sr">Urgente</span>}
+                  {t.tone === "bad" ? (
+                    <>
+                      <AlertFull className={"insignia " + tones.bad} />
+                      <span className="sr">Urgente</span>
+                    </>
+                  ) : (
+                    <ClockFull className={"insignia " + tones.warn} />
+                  )}
                   <span>{t.text}</span>
                   <ChevronRight />
                 </Enlace>

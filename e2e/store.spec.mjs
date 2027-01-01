@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+// Lo marcado con @servidor no aplica a la muestra: ahí cada visitante tiene su propia tienda
+const servidor = { tag: "@servidor" };
 const demo = "demo-nova360";
 const panelKey = process.env.NOVA_TEST_KEY;
 const post = (page, url, body) =>
@@ -31,34 +33,54 @@ async function openPanel(page, path) {
   await page.goto(path);
   await expect(page.locator("h1").first()).toBeVisible();
 }
-// La ventana de bienvenida viene apagada y se enciende desde el panel
-async function showWelcome(page, enabled) {
-  const { ads } = await (await page.request.get("/api/panel")).json();
+// La ventana de entrada se cambia desde el panel, y cada cambio la vuelve a mostrar
+async function showWelcome(page, change) {
+  const { ads } = await page.evaluate(async () =>
+    (await fetch("/api/panel")).json(),
+  );
   const ad = ads.find((a) => a.slot === "modal");
-  expect((await post(page, "panel/ad", { ...ad, enabled })).status).toBe(200);
+  expect((await post(page, "panel/ad", { ...ad, ...change })).status).toBe(200);
 }
 const toast = (page, text) =>
   expect(page.locator(".toast")).toContainText(text);
 
 let bad = [];
-test.beforeEach(({ page }) => {
+test.beforeEach(async ({ page }) => {
   bad = [];
+  // Ya la vio: solo tapa la portada en la prueba que la revisa
+  await page.addInitScript(() =>
+    sessionStorage.setItem("n360:modal:entrada:1", "1"),
+  );
   page.on("pageerror", (e) => bad.push(e.message));
   page.on("console", (m) => m.type() === "error" && bad.push(m.text()));
 });
 test.afterEach(() => expect(bad).toEqual([]));
 
-test("Portada, bienvenida, búsqueda, filtros y favoritos", async ({ page }) => {
+test("Portada, bienvenida, búsqueda, orden y favoritos", async ({ page }) => {
   await openPanel(page, "/panel/anuncios");
-  await showWelcome(page, true);
+  await showWelcome(page, { enabled: true });
   await page.goto("/");
-  const welcome = page.getByRole("dialog", { name: /Bienvenido/ });
+  const welcome = page.getByRole("dialog", { name: "Recarga y recibe más" });
   await expect(welcome).toBeVisible();
-  await welcome.getByRole("button", { name: "Seguir mirando" }).click();
+  // Los montos son los bonos que están en los ajustes
+  await expect(
+    welcome.getByRole("row", { name: "S/ 50 S/ 60", exact: true }),
+  ).toBeVisible();
+  await welcome.getByRole("button", { name: "Cerrar" }).click();
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(welcome).toHaveCount(0);
-  await showWelcome(page, false);
+  // En cada visita saluda una vez, y abrir el buscador no es otra visita
+  await showWelcome(page, { repeat: "visita" });
+  await page.reload();
+  await welcome.getByRole("button", { name: "Cerrar" }).click();
+  await page.keyboard.press("Control+k");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.reload();
+  await welcome.getByRole("button", { name: "Recargar ahora" }).click();
+  await expect(page).toHaveURL(/billetera/);
+  await showWelcome(page, { enabled: false, repeat: "sesion" });
 
   await page.keyboard.press("Control+k");
   await page.getByRole("combobox", { name: "Buscar productos" }).fill("musica");
@@ -72,10 +94,20 @@ test("Portada, bienvenida, búsqueda, filtros y favoritos", async ({ page }) => 
   await page.goto("/?cat=Cursos");
   await expect(page.locator(".card")).toHaveCount(9);
   await page.goto("/");
-  await page.getByLabel("Solo entrega inmediata").check();
-  await expect(page.getByRole("link", { name: "Spotify Premium" })).toHaveCount(
-    0,
-  );
+  const first = page.locator("#catalogo .card h3").first();
+  await expect(first).toHaveText("Netflix Premium 4K");
+  await page.getByRole("button", { name: "Ordenar, Destacados" }).click();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  // Cada apartado se ordena por dentro y conserva su botón
+  await expect(first).toHaveText("Crunchyroll");
+  await expect(
+    page.getByRole("link", { name: "Ver todas, plataformas" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Ordenar, Menor precio" }),
+  ).toBeFocused();
   await page
     .getByRole("button", { name: "Guardar en favoritos HBO Max" })
     .click();
@@ -87,13 +119,16 @@ test("Cuenta nueva: recarga con Yape, compra con cupón y ve sus datos", async (
   page,
 }) => {
   await visit(page, "/producto/crunchyroll");
-  await page.getByRole("button", { name: "Ingresar para comprar" }).click();
-  await page.getByRole("button", { name: "Crear una cuenta" }).click();
-  const form = page.getByRole("dialog", { name: "Crea tu cuenta" });
-  await form.getByLabel("Nombre").fill("Prueba Nueva");
-  await form.getByLabel("Correo").fill("nueva@prueba.pe");
-  await form.getByLabel("Contraseña").fill("clave-larga-1");
-  await form.getByRole("button", { name: "Crear cuenta" }).click();
+  await page.getByRole("link", { name: "Ingresar para comprar" }).click();
+  await page.getByRole("link", { name: "Crea tu cuenta" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Crea tu cuenta" }),
+  ).toBeVisible();
+  await page.getByLabel("Nombre").fill("Prueba Nueva");
+  await page.getByLabel("Correo").fill("nueva@prueba.pe");
+  await page.getByLabel("Contraseña").fill("clave-larga-1");
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await expect(page).toHaveURL(/producto\/crunchyroll/);
   await page.getByRole("link", { name: "Recargar billetera" }).click();
 
   await page.getByLabel("Monto en soles").fill("30");
@@ -117,95 +152,254 @@ test("Cuenta nueva: recarga con Yape, compra con cupón y ve sus datos", async (
   await expect(page.locator(".balance b")).toHaveText("S/ 21.50");
 });
 
-test("El teléfono acredita pagos de Binance y PayPal", async ({
+test("Ingresar es una página aparte y al volver nada se pierde", async ({
   page,
-  request,
 }) => {
-  await openPanel(page, "/panel/pagos");
-  await page
-    .getByRole("button", { name: "Generar clave", exact: true })
-    .click();
-  const dialog = page.getByRole("dialog", { name: "Conecta el teléfono" });
-  const key = await dialog
-    .locator(".datum", { hasText: "Clave" })
-    .first()
-    .locator("b")
-    .innerText();
-  expect(key).toMatch(/^[a-f0-9]{48}$/);
-  const hook = (path, data, k = key) =>
-    request.post("/api/hook/" + path, { data, headers: { "X-Nova-Key": k } });
-  expect((await hook("estado", {}, "otra")).status()).toBe(401);
-  expect(
-    (
-      await hook("estado", {
-        device: "Prueba",
-        android: 15,
-        access: true,
-        pending: 0,
-      })
-    ).status(),
-  ).toBe(200);
+  await visit(page, "/producto/netflix-personal-4k-premium");
+  const total = page.locator(".total strong");
+  await page.getByLabel("2 meses").check();
+  await expect(total).toHaveText("S/ 25.00");
+  await page.getByRole("link", { name: "Ingresar para comprar" }).click();
+  await expect(page).toHaveURL(/\/ingresar\?volver=/);
+  await expect(
+    page.getByRole("img", { name: /^Digital Nova360/ }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(total).toHaveText("S/ 25.00");
+  await expect(page).not.toHaveURL(/ingresar/);
 
-  await post(page, "account/ingresar", {
-    email: "diego@demo.pe",
-    password: demo,
+  await visit(page, "/ingresar?volver=/billetera");
+  await page.getByLabel("Correo").fill("cliente@demo.pe");
+  await page.getByLabel("Contraseña").fill(demo);
+  await page.getByRole("button", { name: "Ingresar" }).click();
+  await expect(page).toHaveURL(new URL("/billetera", page.url()).href);
+  // Con la cuenta abierta sale sola, y nunca hacia otro sitio
+  await page.goto("/ingresar?volver=//otro.sitio");
+  await expect(page).toHaveURL(new URL("/", page.url()).href);
+});
+
+test.describe("Con movimiento", () => {
+  test.use({ reducedMotion: "no-preference" });
+  test("El robot actúa en el primer anuncio, se pausa y se le activa el sonido", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.keyboard.press("Escape");
+    // El lienzo reemplaza a la imagen recién cuando el video tiene algo que mostrar
+    await expect(page.locator(".estelar[data-listo] canvas")).toBeVisible({
+      timeout: 15000,
+    });
+    const time = () =>
+      page.locator(".estelar video").evaluate((v) => v.currentTime);
+    const start = await time();
+    await expect.poll(time).toBeGreaterThan(start);
+    await page.getByRole("button", { name: "Activar el sonido" }).click();
+    await expect(
+      page.getByRole("button", { name: "Silenciar el anuncio" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Pausar el anuncio" }).click();
+    await expect
+      .poll(() => page.locator(".estelar video").evaluate((v) => v.paused))
+      .toBe(true);
+    await page.getByRole("button", { name: "Destacado siguiente" }).click();
+    await expect(page.locator(".estelar")).toHaveCount(0);
   });
-  const text = {
-    binance: (n) => `Has recibido ${n} USDT`,
-    paypal: (n) => `Ana te envió $${n} USD`,
-  };
-  for (const app of ["binance", "paypal"]) {
-    const t = await post(page, "topup", { amount: 3500, method: app });
-    const sum = (t.pay / 100).toFixed(2);
-    const send = () =>
-      hook("pago", { app, title: "", text: text[app](sum), id: app + "-1" });
-    expect(await (await send()).json()).toEqual({ state: "acreditado" });
-    // El mismo aviso reenviado no vuelve a sumar
-    expect(await (await send()).json()).toEqual({ state: "repetido" });
-  }
-  await page.goto("/billetera");
-  await expect(page.locator(".tag.acreditada")).toHaveCount(2);
+  test("El robot trae el formulario de ingreso y quien ya quiere escribir no lo espera", async ({
+    page,
+  }) => {
+    const sube = page.locator(".actua");
+    await page.goto("/ingresar");
+    await expect(sube).toHaveCount(1);
+    await expect(sube).toHaveCount(0, { timeout: 8000 });
+    await expect(page.getByLabel("Correo")).toBeInViewport();
+    // Al pasar a crear la cuenta el contenedor se queda y solo cambian los datos
+    await page.getByRole("link", { name: "Crea tu cuenta" }).click();
+    await expect(page.getByLabel("Nombre")).toBeVisible();
+    await expect(sube).toHaveCount(0);
+    await page.reload();
+    await expect(sube).toHaveCount(1);
+    await page.keyboard.press("Tab");
+    await expect(sube).toHaveCount(0, { timeout: 600 });
+    await expect(page.getByLabel("Contraseña")).toBeInViewport();
+  });
+  test("La entrada deja lista la tienda, se salta con una tecla y el robot trae las marcas", async ({
+    page,
+  }) => {
+    const intro = page.locator(".intro");
+    const base = () =>
+      page.evaluate(
+        () => getComputedStyle(document.documentElement).backgroundColor,
+      );
+    await page.goto("/");
+    await expect(intro).toBeVisible();
+    expect(await base()).toBe("rgb(255, 255, 255)");
+    await expect(intro).toHaveCount(0, { timeout: 15000 });
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // La franja espera a que se la vea, el robot la trae y recién ahí pasan los logos
+    const strip = page.locator(".marcas");
+    await expect(strip).toHaveAttribute("data-paso", "espera");
+    await strip.scrollIntoViewIfNeeded();
+    await expect(page.locator(".robot")).toBeVisible();
+    await expect(strip).not.toHaveAttribute("data-paso", { timeout: 15000 });
+    await expect(page.locator(".robot")).toHaveCount(0);
+    const left = () =>
+      page
+        .locator(".marcas-tira")
+        .evaluate((el) => el.getBoundingClientRect().left);
+    const start = await left();
+    await expect.poll(left).toBeLessThan(start);
 
-  await post(page, "account/panel", { key: panelKey });
-  await page.goto("/panel/pagos");
-  await expect(page.getByText("Teléfono conectado")).toBeVisible();
+    await page.reload();
+    await expect(intro).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(intro).toHaveCount(0);
+    await page.goto("/ingresar");
+    await expect(page.locator("h1").first()).toBeVisible();
+    await expect(intro).toHaveCount(0);
+  });
 });
 
-test("Cambiar la clave de una cuenta madre actualiza la compra del cliente", async ({
+test("En el celular el menú cubre la pantalla, cambia el tema y suelta el foco al cerrar", async ({
   page,
-  browser,
 }) => {
-  await openPanel(page, "/panel/cuentas");
-  await page.getByLabel("Buscar cuenta").fill("Lucía");
-  const row = page.locator(".sale").filter({ hasText: "Netflix" });
-  await row.locator("summary").click();
-  await row.getByRole("button", { name: "Editar clave y perfiles" }).click();
-  const editor = page.getByRole("dialog", { name: "Editar cuenta madre" });
-  await editor.getByLabel("Contraseña").fill("Clave-Cambiada-9");
-  await editor.getByLabel("PIN de Perfil 1").fill("8642");
-  await editor.getByRole("button", { name: "Guardar cambios" }).click();
-  await expect(
-    page.getByRole("dialog", { name: /ya ven? los datos nuevos/ }),
-  ).toContainText("Lucía Ramos");
-
-  const other = await browser.newPage();
-  await visit(other, "/mis-compras", "cliente");
-  const access = other.locator(".access").filter({ hasText: "Netflix" });
-  await access.getByRole("button", { name: "Mostrar contraseña" }).click();
-  await access.getByRole("button", { name: "Mostrar pin" }).click();
-  await expect(access).toContainText("Clave-Cambiada-9");
-  await expect(access).toContainText("8642");
-  // En un combo se puede dejar solo una de las plataformas
-  await access.getByRole("button", { name: "No renovar" }).click();
-  await expect(access).toContainText("vuelve a la tienda");
-  await expect(
-    other
-      .locator(".access")
-      .filter({ hasText: "Disney" })
-      .getByRole("button", { name: "Avisarme" }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await other.close();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await visit(page);
+  const bar = page.locator(".top .nav");
+  const menu = page.getByRole("navigation", { name: "Todas las secciones" });
+  const toggle = page.locator(".menu-boton");
+  // El logo a la izquierda y al otro lado solo el tema, el carrito y el menú
+  await expect(bar.locator(".icon:visible")).toHaveCount(3);
+  await expect(bar.locator(".signin")).toBeHidden();
+  await expect(menu).toBeHidden();
+  await toggle.click();
+  await expect(menu).toBeVisible();
+  await expect(toggle).toHaveAccessibleName("Cerrar menú");
+  await expect(menu.getByRole("link", { name: "Tienda" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  expect(await page.locator("main").evaluate((el) => el.inert)).toBe(true);
+  await menu.getByRole("button", { name: "Modo oscuro" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  const { violations } = await new AxeBuilder({ page })
+    .include(".top")
+    .analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await menu.getByRole("link", { name: "Revendedores" }).click();
+  await expect(page).toHaveURL(/\/revendedores$/);
+  await expect(menu).toBeHidden();
+  expect(await page.locator("main").evaluate((el) => el.inert)).toBe(false);
+  // Al bajar la barra de arriba se esconde y con subir un poco vuelve
+  const top = page.locator(".top");
+  await page.mouse.wheel(0, 500);
+  await expect(top).not.toBeInViewport();
+  await page.mouse.wheel(0, -60);
+  await expect(top).toBeInViewport();
+  // Sin una cuenta abierta, Perfil lleva de frente a ingresar y ahí no hay pie
+  await page
+    .getByRole("navigation", { name: "Menú inferior" })
+    .getByRole("link", { name: "Perfil" })
+    .click();
+  await expect(page).toHaveURL(/\/ingresar\?volver=%2Fperfil$/);
+  await expect(page.getByLabel("Correo")).toBeVisible();
+  await expect(page.locator(".foot")).toBeHidden();
 });
+
+test(
+  "El teléfono acredita pagos de Binance y PayPal",
+  servidor,
+  async ({ page, request }) => {
+    await openPanel(page, "/panel/pagos");
+    await page
+      .getByRole("button", { name: "Generar clave", exact: true })
+      .click();
+    const dialog = page.getByRole("dialog", { name: "Conecta el teléfono" });
+    const key = await dialog
+      .locator(".datum", { hasText: "Clave" })
+      .first()
+      .locator("b")
+      .innerText();
+    expect(key).toMatch(/^[a-f0-9]{48}$/);
+    const hook = (path, data, k = key) =>
+      request.post("/api/hook/" + path, { data, headers: { "X-Nova-Key": k } });
+    expect((await hook("estado", {}, "otra")).status()).toBe(401);
+    expect(
+      (
+        await hook("estado", {
+          device: "Prueba",
+          android: 15,
+          access: true,
+          pending: 0,
+        })
+      ).status(),
+    ).toBe(200);
+
+    await post(page, "account/ingresar", {
+      email: "diego@demo.pe",
+      password: demo,
+    });
+    const text = {
+      binance: (n) => `Has recibido ${n} USDT`,
+      paypal: (n) => `Ana te envió $${n} USD`,
+    };
+    for (const app of ["binance", "paypal"]) {
+      const t = await post(page, "topup", { amount: 3500, method: app });
+      const sum = (t.pay / 100).toFixed(2);
+      const send = () =>
+        hook("pago", { app, title: "", text: text[app](sum), id: app + "-1" });
+      expect(await (await send()).json()).toEqual({ state: "acreditado" });
+      // El mismo aviso reenviado no vuelve a sumar
+      expect(await (await send()).json()).toEqual({ state: "repetido" });
+    }
+    await page.goto("/billetera");
+    await expect(page.locator(".tag.acreditada")).toHaveCount(2);
+
+    await post(page, "account/panel", { key: panelKey });
+    await page.goto("/panel/pagos");
+    await expect(page.getByText("Teléfono conectado")).toBeVisible();
+  },
+);
+
+test(
+  "Cambiar la clave de una cuenta madre actualiza la compra del cliente",
+  servidor,
+  async ({ page, browser }) => {
+    await openPanel(page, "/panel/cuentas");
+    await page.getByLabel("Buscar cuenta").fill("Lucía");
+    const row = page.locator(".sale").filter({ hasText: "Netflix" });
+    await row.locator("summary").click();
+    await row.getByRole("button", { name: "Editar clave y perfiles" }).click();
+    const editor = page.getByRole("dialog", { name: "Editar cuenta madre" });
+    await editor.getByLabel("Contraseña").fill("Clave-Cambiada-9");
+    await editor.getByLabel("PIN de Perfil 1").fill("8642");
+    await editor.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(
+      page.getByRole("dialog", { name: /ya ven? los datos nuevos/ }),
+    ).toContainText("Lucía Ramos");
+
+    const other = await browser.newPage();
+    await visit(other, "/mis-compras", "cliente");
+    const access = other.locator(".access").filter({ hasText: "Netflix" });
+    await access.getByRole("button", { name: "Mostrar contraseña" }).click();
+    await access.getByRole("button", { name: "Mostrar pin" }).click();
+    await expect(access).toContainText("Clave-Cambiada-9");
+    await expect(access).toContainText("8642");
+    // En un combo se puede dejar solo una de las plataformas
+    await access.getByRole("button", { name: "No renovar" }).click();
+    await expect(access).toContainText("vuelve a la tienda");
+    await expect(
+      other
+        .locator(".access")
+        .filter({ hasText: "Disney" })
+        .getByRole("button", { name: "Avisarme" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await other.close();
+  },
+);
 
 test("Combos y carrito se pagan juntos", async ({ page }) => {
   await visit(page, "/", "cliente");
@@ -298,19 +492,20 @@ test("Panel: entregas, cupones, combos, revendedores y ajustes", async ({
   );
 });
 
-test("El panel y los datos privados exigen acceso", async ({
-  page,
-  request,
-}) => {
-  expect((await request.get("/api/panel")).status()).toBe(403);
-  expect((await request.get("/api/panel/app")).status()).toBe(403);
-  expect((await request.get("/api/reseller")).status()).toBe(401);
-  expect((await request.post("/api/order", { data: {} })).status()).toBe(403);
-  await visit(page, "/panel");
-  await expect(page.getByLabel("Clave del panel")).toBeVisible();
-  const store = await (await request.get("/api/store")).text();
-  expect(store).not.toMatch(/correo\.demo|password|secret/);
-});
+test(
+  "El panel y los datos privados exigen acceso",
+  servidor,
+  async ({ page, request }) => {
+    expect((await request.get("/api/panel")).status()).toBe(403);
+    expect((await request.get("/api/panel/app")).status()).toBe(403);
+    expect((await request.get("/api/reseller")).status()).toBe(401);
+    expect((await request.post("/api/order", { data: {} })).status()).toBe(403);
+    await visit(page, "/panel");
+    await expect(page.getByLabel("Clave del panel")).toBeVisible();
+    const store = await (await request.get("/api/store")).text();
+    expect(store).not.toMatch(/correo\.demo|password|secret/);
+  },
+);
 
 const publicPages = [
   "/",
@@ -348,6 +543,22 @@ const panelPages = [
   "/ajustes",
 ].map((p) => "/panel" + p);
 
+// El cliente pidió letra blanca sobre el lima del logo: es lo único que queda bajo el contraste de la norma
+const porRevisar = (violations) =>
+  violations
+    .map((v) => ({
+      ...v,
+      nodes: v.nodes.filter((n) => {
+        const { fgColor, bgColor } = n.any[0]?.data ?? {};
+        return !(
+          v.id === "color-contrast" &&
+          fgColor === "#ffffff" &&
+          bgColor === "#5fe00f"
+        );
+      }),
+    }))
+    .filter((v) => v.nodes.length);
+
 for (const scheme of ["light", "dark"])
   test(`Accesibilidad y anchos en tema ${scheme === "dark" ? "oscuro" : "claro"}`, async ({
     page,
@@ -357,21 +568,14 @@ for (const scheme of ["light", "dark"])
       (theme) => localStorage.setItem("n360:tema", theme),
       scheme,
     );
-    await visit(page, "/", "revendedor");
-    await post(page, "account/panel", { key: panelKey });
     const found = [];
-    for (const path of [
-      ...publicPages,
-      ...memberPages,
-      "/gestor",
-      ...panelPages,
-    ]) {
+    const review = async (path) => {
       await page.setViewportSize({ width: 1440, height: 950 });
       await page.goto(path);
       await expect(page.locator("h1").first()).toBeVisible();
       const { violations } = await new AxeBuilder({ page }).analyze();
       found.push(
-        ...violations.map(
+        ...porRevisar(violations).map(
           (v) =>
             path +
             " " +
@@ -403,6 +607,17 @@ for (const scheme of ["light", "dark"])
         );
         if (over > 0) found.push(path + " desborda " + over + " a " + width);
       }
-    }
+    };
+    // Con la cuenta abierta estas dos ya no se muestran
+    for (const path of ["/ingresar", "/registro"]) await review(path);
+    await visit(page, "/", "revendedor");
+    await post(page, "account/panel", { key: panelKey });
+    for (const path of [
+      ...publicPages,
+      ...memberPages,
+      "/gestor",
+      ...panelPages,
+    ])
+      await review(path);
     expect(found).toEqual([]);
   });

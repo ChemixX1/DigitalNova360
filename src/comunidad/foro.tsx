@@ -1,14 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { api, fields, longDate, plural, useShop } from "../lib/tienda";
+import { api, doorUrl, fields, longDate, plural, useShop } from "../lib/tienda";
 import type { Post } from "../lib/tipos";
-import { Avatar, Campo, Modal, Segmentos, Titulo, Vacio } from "../ui/piezas";
+import {
+  Avatar,
+  Campo,
+  Enlace,
+  Modal,
+  Segmentos,
+  Titulo,
+  Vacio,
+} from "../ui/piezas";
 import { ArrowLeft, Message, Plus, Send } from "../ui/iconos";
 
 const boards = ["Todos", "General", "Ayuda y compras", "Novedades"] as const;
 type Board = (typeof boards)[number];
 
 export function Comunidad({ chat }: { chat: boolean }) {
-  const { data, save, open, busy } = useShop();
+  const { data, save, path, go, busy } = useShop();
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [board, setBoard] = useState<Board>("Todos");
@@ -75,9 +83,9 @@ export function Comunidad({ chat }: { chat: boolean }) {
         </button>
       </form>
     ) : (
-      <button className="btn main" onClick={() => open("ingresar")}>
+      <Enlace className="btn main" href={doorUrl("ingresar", path)}>
         Ingresar para participar
-      </button>
+      </Enlace>
     );
   // Quien tiene el panel abierto también modera
   const remove = (p: Post) =>
@@ -180,7 +188,9 @@ export function Comunidad({ chat }: { chat: boolean }) {
         />
         <button
           className="btn main"
-          onClick={() => (data.user ? setCompose(true) : open("ingresar"))}
+          onClick={() =>
+            data.user ? setCompose(true) : go(doorUrl("ingresar", path))
+          }
         >
           <Plus />
           Crear tema

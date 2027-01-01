@@ -1,4 +1,12 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { quieto } from "../lib/movimiento";
 import {
   belongsTo,
   categoryName,
@@ -6,15 +14,33 @@ import {
   departments,
   mainPlan,
   plural,
-  ready,
   useShop,
 } from "../lib/tienda";
 import type { Ad, Product } from "../lib/tipos";
-import { Fondo, fondoDe, pantalla, tonos } from "../ui/fondo";
-import { Cartel, cartelDe, Franja, Titular } from "../ui/carteles";
-import { Enlace, Opcion, Titulo, Vacio } from "../ui/piezas";
+import { Fondo, fondoDe, pantalla } from "../ui/fondo";
+import {
+  Cartel,
+  cartelDe,
+  carteles,
+  fotoDe,
+  Franja,
+  Titular,
+} from "../ui/carteles";
+import { Anuncio } from "./anuncio";
+import { Desplegable, Enlace, Titulo, Vacio } from "../ui/piezas";
+import { Marcas } from "./marcas";
 import { columnas, Sugerencias, Tarjeta, TarjetaCombo } from "./tarjetas";
-import { ChevronLeft, ChevronRight, Insignia } from "../ui/iconos";
+import {
+  ArrowRight,
+  Baja,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Destaca,
+  Insignia,
+  Sube,
+  Vendidos,
+} from "../ui/iconos";
 
 function Portada({ ads }: { ads: Ad[] }) {
   const [index, setIndex] = useState(0);
@@ -34,6 +60,7 @@ function Portada({ ads }: { ads: Ad[] }) {
       }}
     >
       <Cartel ad={ad} />
+      {cartelDe(ad) === carteles.nova && <Anuncio />}
       <div className="hero-copy" aria-live="polite">
         <div key={ad.id}>
           <h1 className="titular">
@@ -92,6 +119,7 @@ function Franjas({ ads }: { ads: Ad[] }) {
           key={a.id}
           href={a.href}
           className={"promo anuncio t-" + cartelDe(a).tono}
+          data-de={fotoDe(a)}
         >
           <Franja ad={a} />
         </Enlace>
@@ -104,9 +132,12 @@ function Franjas({ ads }: { ads: Ad[] }) {
 function Bloque({
   d,
   list,
+  filters,
 }: {
   d: (typeof departments)[number];
   list: Product[];
+  /** Va en el primer apartado, a la izquierda de Ver todas */
+  filters?: ReactNode;
 }) {
   const { name } = d;
   const shown = list.slice(0, 8);
@@ -114,7 +145,8 @@ function Bloque({
   const rail = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
   useEffect(() => {
-    const el = rail.current!;
+    const el = rail.current;
+    if (!el) return;
     const update = () => {
       const start = el.scrollLeft < 2;
       const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
@@ -130,12 +162,15 @@ function Bloque({
       el.removeEventListener("scroll", update);
     };
   }, [shown.length]);
+  // Al ordenar se vuelve a ver desde el primero
+  const turno = shown.map((p) => p.id).join();
+  useLayoutEffect(() => {
+    rail.current!.scrollLeft = 0;
+  }, [turno]);
   const turn = (n: number) =>
     rail.current!.scrollBy({
       left: n * rail.current!.clientWidth,
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
+      behavior: quieto() ? "instant" : "smooth",
     });
   return (
     <section aria-label={name}>
@@ -143,19 +178,21 @@ function Bloque({
         <Insignia name={d.icon} />
         <h2>{name}</h2>
         <div className="block-actions">
+          {filters}
           {list.length > 1 && (
             <Enlace
-              className="link"
+              className="btn main"
               href={"/?cat=" + name}
               aria-label={d.all + ", " + name.toLowerCase()}
             >
               {d.all}
+              <ArrowRight />
             </Enlace>
           )}
           {!(edges.start && edges.end) && (
             <>
               <button
-                className="round"
+                className="icon"
                 aria-label={"Retroceder en " + name}
                 disabled={edges.start}
                 onClick={() => turn(-1)}
@@ -163,7 +200,7 @@ function Bloque({
                 <ChevronLeft />
               </button>
               <button
-                className="round"
+                className="icon"
                 aria-label={"Avanzar en " + name}
                 disabled={edges.end}
                 onClick={() => turn(1)}
@@ -176,9 +213,8 @@ function Bloque({
       </div>
       <div
         ref={rail}
-        className={two ? "product-rail" : "grid fill"}
+        className={two ? "product-rail" : "grid terna"}
         data-n={shown.length}
-        style={two ? undefined : columnas(shown.length)}
       >
         {shown.map((p) => (
           <Tarjeta key={p.id} p={p} />
@@ -189,10 +225,10 @@ function Bloque({
 }
 
 const sorts = {
-  tienda: "Destacados",
-  ventas: "Más vendidos",
-  menor: "Menor precio",
-  mayor: "Mayor precio",
+  tienda: ["Destacados", Destaca],
+  ventas: ["Más vendidos", Vendidos],
+  menor: ["Menor precio", Sube],
+  mayor: ["Mayor precio", Baja],
 } as const;
 type Sort = keyof typeof sorts;
 const cost = (p: Product, none: number) => mainPlan(p)?.price ?? none;
@@ -207,28 +243,57 @@ function order(list: Product[], by: Sort) {
   );
 }
 
+/** El menú para ordenar: cada forma con su ícono y la elegida marcada */
+function Orden({ sort, pick }: { sort: Sort; pick: (s: Sort) => void }) {
+  const [name, Icono] = sorts[sort];
+  return (
+    <Desplegable
+      end
+      className="btn orden"
+      name={"Ordenar, " + name}
+      trigger={
+        <>
+          <Icono className="insignia" />
+          <span>{name}</span>
+          <ChevronDown />
+        </>
+      }
+    >
+      <b className="floating-head">Ordenar por</b>
+      {(Object.keys(sorts) as Sort[]).map((key) => {
+        const [name, Icono] = sorts[key];
+        return (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={key === sort}
+            onClick={() => pick(key)}
+          >
+            <Icono className="insignia" />
+            {name}
+          </button>
+        );
+      })}
+    </Desplegable>
+  );
+}
+
 export function Inicio() {
   const { data, path } = useShop();
   const cat = new URLSearchParams(path.split("?")[1]).get("cat") ?? "";
   const [sort, setSort] = useState<Sort>("tienda");
-  const [now, setNow] = useState(false);
   const section = departmentOf(cat);
   const list = order(
-    data.items.filter(
-      (p) =>
-        (!section || belongsTo(p, cat)) &&
-        (!now || (p.instant && p.plans.some(ready))),
-    ),
+    data.items.filter((p) => !section || belongsTo(p, cat)),
     sort,
   );
   const front = data.ads.filter((a) => a.slot === "portada");
   const strips = data.ads.filter((a) => a.slot === "panel");
-  const blocks =
-    section || now || sort !== "tienda"
-      ? []
-      : departments
-          .map((d) => ({ d, list: list.filter((p) => belongsTo(p, d.name)) }))
-          .filter((b) => b.list.length);
+  // Al ordenar cada apartado se queda en su sitio y se acomoda por dentro
+  const blocks = departments
+    .map((d) => ({ d, list: list.filter((p) => belongsTo(p, d.name)) }))
+    .filter((b) => b.list.length);
+  const filters = <Orden sort={sort} pick={setSort} />;
   return (
     <>
       {section ? (
@@ -263,12 +328,9 @@ export function Inicio() {
               const href = "/?cat=" + name;
               const de = fondoDe(href);
               return (
-                <Enlace
-                  key={name}
-                  href={href}
-                  className={"tile t-" + tonos[de]}
-                >
+                <Enlace key={name} href={href} className="tile" data-de={de}>
                   <img
+                    className="foto"
                     src={`/secciones/${de}.webp`}
                     alt=""
                     width={960}
@@ -287,49 +349,44 @@ export function Inicio() {
               );
             })}
           </nav>
+          <Marcas />
         </>
       )}
       <section id="catalogo" aria-label="Catálogo">
-        <div className="shop-bar">
-          {section ? (
-            <nav className="pills" aria-label="Secciones">
-              {["Todo", ...departments.map((d) => d.name)].map((name) => (
-                <Enlace
-                  key={name}
-                  href={name === "Todo" ? "/" : "/?cat=" + name}
-                  aria-current={section.name === name ? "true" : undefined}
-                >
-                  {name}
-                </Enlace>
-              ))}
-            </nav>
-          ) : (
-            <p className="muted">{plural(list.length, "producto")}</p>
-          )}
-          <div className="filters">
-            <Opcion
-              label="Solo entrega inmediata"
-              checked={now}
-              onChange={(e) => setNow(e.target.checked)}
-            />
-            <select
-              aria-label="Ordenar"
-              value={sort}
-              onChange={(e) => setSort(e.target.value as Sort)}
-            >
-              {Object.entries(sorts).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-        {blocks.length ? (
+        {section ? (
+          <>
+            <div className="shop-bar">
+              <nav className="pills" aria-label="Secciones">
+                {["Todo", ...departments.map((d) => d.name)].map((name) => (
+                  <Enlace
+                    key={name}
+                    href={name === "Todo" ? "/" : "/?cat=" + name}
+                    aria-current={section.name === name ? "true" : undefined}
+                  >
+                    {name}
+                  </Enlace>
+                ))}
+              </nav>
+              {filters}
+            </div>
+            {list.length ? (
+              <>
+                <h2 className="sr">Productos</h2>
+                <div className="grid fill" style={columnas(list.length)}>
+                  {list.map((p) => (
+                    <Tarjeta key={p.id} p={p} />
+                  ))}
+                </div>
+              </>
+            ) : (
+              <Vacio icon="tienda" title="Pronto habrá productos aquí" />
+            )}
+          </>
+        ) : (
           <div className="catalog-blocks">
             {blocks.map(({ d, list }, i) => (
               <Fragment key={d.name}>
-                <Bloque d={d} list={list} />
+                <Bloque d={d} list={list} filters={i ? undefined : filters} />
                 {i === 0 && data.combos.length > 0 && (
                   <section
                     className={"combos " + pantalla("combos")}
@@ -349,17 +406,6 @@ export function Inicio() {
               </Fragment>
             ))}
           </div>
-        ) : list.length ? (
-          <>
-            <h2 className="sr">Productos</h2>
-            <div className="grid fill" style={columnas(list.length)}>
-              {list.map((p) => (
-                <Tarjeta key={p.id} p={p} />
-              ))}
-            </div>
-          </>
-        ) : (
-          <Vacio icon="tienda" title="Nada disponible con este filtro" />
         )}
       </section>
     </>

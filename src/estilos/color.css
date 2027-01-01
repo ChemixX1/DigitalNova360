@@ -1,30 +1,44 @@
 /*
- * Un color vivo por apartado.
+ * Un color vivo por apartado, el lima del logo es el de la tienda.
  * --a, --b y --c van de profundo a claro: el lado profundo queda bajo el texto.
- * --t es el tono de los botones con texto blanco y --tx el de los enlaces.
+ * --t es el tono de los botones, siempre con letra blanca, y --tx los enlaces.
+ * --p sigue a --a en los avisos y --l marca lo elegido.
+ * --tinta es la letra sobre una superficie grande: oscura en los dos verdes, vivos de punta a punta.
+ * --realce es la sombra corta que separa la letra blanca de un botón de esos verdes.
  */
 @property --a {
   syntax: "<color>";
   inherits: true;
-  initial-value: #0a1c86;
+  initial-value: #4dd202;
 }
 @property --b {
   syntax: "<color>";
   inherits: true;
-  initial-value: #1f4dff;
+  initial-value: #5fe00f;
 }
 @property --c {
   syntax: "<color>";
   inherits: true;
-  initial-value: #35b1ff;
+  initial-value: #c8ff4a;
+}
+[class^="t-"],
+[class*=" t-"] {
+  --tinta: #fff;
+  --realce: 0 0 #0000;
+  --p: var(--t);
+  --l: var(--t);
 }
 :root,
-.t-azul {
-  --a: #0a1c86;
-  --b: #1f4dff;
-  --c: #35b1ff;
-  --t: #1f4dff;
-  --tx: #1f4dff;
+.t-lima {
+  --a: #4dd202;
+  --b: #5fe00f;
+  --c: #c8ff4a;
+  --t: #5fe00f;
+  --tinta: #0a1400;
+  --realce: 0 1px 2px #1f5c0080;
+  --p: #5fe00f;
+  --l: #4cc800;
+  --tx: #347c00;
 }
 .t-rojo {
   --a: #74001a;
@@ -48,11 +62,15 @@
   --tx: #a24e00;
 }
 .t-verde {
-  --a: #00402c;
-  --b: #00a863;
-  --c: #45e8a0;
-  --t: #007d4a;
-  --tx: #007646;
+  --a: #86dc00;
+  --b: #a6ee0c;
+  --c: #e6ff70;
+  --t: #5fe00f;
+  --tinta: #0a1400;
+  --realce: 0 1px 2px #1f5c0080;
+  --p: var(--b);
+  --l: #7cc900;
+  --tx: #347c00;
 }
 .t-turquesa {
   --a: #00424c;
@@ -60,13 +78,6 @@
   --c: #40ecd4;
   --t: #007980;
   --tx: #007178;
-}
-.t-cian {
-  --a: #003a70;
-  --b: #0092e8;
-  --c: #35dcff;
-  --t: #0070c0;
-  --tx: #0069b5;
 }
 .t-rosa {
   --a: #82002f;
@@ -76,11 +87,11 @@
   --tx: #ca0f45;
 }
 .t-acero {
-  --a: #1a2436;
-  --b: #40587f;
-  --c: #86a3d0;
-  --t: #40587f;
-  --tx: #40587f;
+  --a: #161816;
+  --b: #4c524a;
+  --c: #98a194;
+  --t: #4c524a;
+  --tx: #4c524a;
 }
 /* Color original de cada aplicación, sus demás tonos salen de él */
 .t-netflix {
@@ -147,8 +158,12 @@
   }
 }
 [data-theme="dark"],
-[data-theme="dark"] .t-azul {
-  --tx: #93adff;
+[data-theme="dark"] :is([class^="t-"], [class*=" t-"]) {
+  --l: var(--b);
+}
+[data-theme="dark"],
+[data-theme="dark"] .t-lima {
+  --tx: #8df03c;
 }
 [data-theme="dark"] .t-rojo {
   --tx: #ff8f95;
@@ -160,19 +175,16 @@
   --tx: #ffc352;
 }
 [data-theme="dark"] .t-verde {
-  --tx: #54dfa1;
+  --tx: #bff53a;
 }
 [data-theme="dark"] .t-turquesa {
   --tx: #4adbd0;
-}
-[data-theme="dark"] .t-cian {
-  --tx: #63c5ff;
 }
 [data-theme="dark"] .t-rosa {
   --tx: #ff8eaa;
 }
 [data-theme="dark"] .t-acero {
-  --tx: #abc0e2;
+  --tx: #c3cabf;
 }
 @supports (color: oklch(from red l c h)) {
   [data-theme="dark"]
@@ -200,10 +212,17 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  color: #fff;
+  color: var(--sobre, #fff);
   background:
     radial-gradient(70% 130% at 78% 30%, var(--c), transparent 72%),
     linear-gradient(98deg, var(--a), var(--b) 68%);
+}
+/* Lo que va encima de un verde: la letra oscura y el botón principal en negro */
+.pantalla:is(.t-lima, .t-verde),
+.anuncio:has(> .nova) {
+  --sobre: var(--tinta);
+  --boton: var(--tinta);
+  --letra: #fff;
 }
 /* Fuera de los anuncios el color sigue oscuro hasta donde llega el texto */
 .pantalla:is(.banner, .strip, .combos) {
@@ -214,10 +233,10 @@
       color-mix(in srgb, var(--c) 46%, transparent) 40%,
       transparent 86%
     ),
-    linear-gradient(98deg, var(--a), var(--t) 44%, var(--b) 84%);
+    linear-gradient(98deg, var(--a), var(--p) 44%, var(--b) 84%);
 }
 .pantalla :focus-visible {
-  outline-color: #fff;
+  outline-color: var(--sobre, #fff);
 }
 .fondo {
   position: absolute;
@@ -234,7 +253,7 @@
   .pantalla:is(.banner, .strip) {
     background:
       radial-gradient(48% 130% at 98% 0, var(--c), transparent 84%),
-      linear-gradient(98deg, var(--a), var(--t) 64%, var(--b) 96%);
+      linear-gradient(98deg, var(--a), var(--p) 64%, var(--b) 96%);
   }
   .pantalla:is(.banner, .strip) > .fondo {
     mask-image: linear-gradient(to top right, transparent 48%, #000 92%);
@@ -244,29 +263,19 @@
   .pantalla:is(.banner, .strip, .combos) {
     background:
       radial-gradient(44% 76% at 104% -8%, var(--c), transparent),
-      linear-gradient(98deg, var(--a), var(--t) 82%, var(--b));
+      linear-gradient(98deg, var(--a), var(--p) 82%, var(--b));
   }
   .pantalla:is(.banner, .strip) > .fondo {
     mask-image: linear-gradient(to top right, transparent 66%, #000);
   }
 }
 
-/* Ícono blanco sobre su color */
+/* Ícono suelto con el color de su apartado */
 .insignia {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: linear-gradient(
-    145deg,
-    var(--c) -40%,
-    var(--b) 42%,
-    color-mix(in srgb, var(--a) 60%, var(--b)) 115%
-  );
+  width: 30px;
+  height: 30px;
+  color: var(--b);
 }
-.insignia svg {
-  width: 62%;
-  height: 62%;
+[data-theme="dark"] .insignia {
+  color: var(--c);
 }

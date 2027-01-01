@@ -1,14 +1,5 @@
-import {
-  createCipheriv,
-  createDecipheriv,
-  createHash,
-  randomBytes,
-} from "node:crypto";
-
 export const HOUR = 36e5;
 export const DAY = 24 * HOUR;
-export const random = (n = 32) => randomBytes(n).toString("hex");
-export const digest = (v) => createHash("sha256").update(v).digest("hex");
 export const fail = (message, status = 400) => {
   throw Object.assign(new Error(message), { codeHttp: status });
 };
@@ -20,29 +11,6 @@ export const monthStart = (t) => {
   const d = new Date(t + LIMA);
   return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - LIMA;
 };
-
-// Claves, PIN y entregas se guardan cifrados con AES-256-GCM
-export function createVault(secret) {
-  const key = createHash("sha256").update(secret).digest();
-  return {
-    seal(text) {
-      if (!text) return "";
-      const iv = randomBytes(12);
-      const c = createCipheriv("aes-256-gcm", key, iv);
-      const body = Buffer.concat([c.update(String(text), "utf8"), c.final()]);
-      return Buffer.concat([iv, c.getAuthTag(), body]).toString("base64");
-    },
-    open(blob) {
-      if (!blob) return "";
-      const raw = Buffer.from(blob, "base64");
-      const d = createDecipheriv("aes-256-gcm", key, raw.subarray(0, 12));
-      d.setAuthTag(raw.subarray(12, 28));
-      return Buffer.concat([d.update(raw.subarray(28)), d.final()]).toString(
-        "utf8",
-      );
-    },
-  };
-}
 
 // Apps que puede reenviar el teléfono. El paquete lo informa Android, no el texto del aviso
 export const paymentApps = {

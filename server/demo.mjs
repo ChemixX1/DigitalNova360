@@ -1,5 +1,5 @@
-import { scryptSync } from "node:crypto";
-import { DAY, HOUR, random } from "./util.mjs";
+import { hashOf, random } from "./cifrado.mjs";
+import { DAY, HOUR } from "./util.mjs";
 
 export const demoKey = "demo-nova360";
 export const demoUsers = {
@@ -82,8 +82,9 @@ export async function seedDemo(core) {
   for (let i = 0; i < 4; i++) account("cap-cup-1-celular", tools, 700, 30, 1);
   account("cap-cut-pro-pc-o-laptop", tools, 900, 30, 2);
 
-  const member = (name, email, phone, balance) => {
+  const member = async (name, email, phone, balance) => {
     const salt = random();
+    const hash = await hashOf(demoKey, salt);
     const id = Number(
       run(
         "INSERT INTO members(name,email,phone,salt,hash,created) VALUES(?,?,?,?,?,?)",
@@ -91,21 +92,36 @@ export async function seedDemo(core) {
         email,
         phone,
         salt,
-        scryptSync(demoKey, salt, 64),
+        hash,
         t - 60 * DAY,
       ).lastInsertRowid,
     );
     core.move(id, balance, "recarga", "Yape");
     return id;
   };
-  const lucia = member("Lucía Ramos", demoUsers.cliente, "900000011", 12000);
-  const marco = member("Marco Salas", demoUsers.revendedor, "900000012", 30000);
+  const lucia = await member(
+    "Lucía Ramos",
+    demoUsers.cliente,
+    "900000011",
+    12000,
+  );
+  const marco = await member(
+    "Marco Salas",
+    demoUsers.revendedor,
+    "900000012",
+    30000,
+  );
   const others = [
-    member("Diego Paredes", "diego@demo.pe", "900000013", 9000),
-    member("Rosa Quispe", "rosa@demo.pe", "900000014", 8000),
-    member("Kevin Torres", "kevin@demo.pe", "900000015", 7000),
+    await member("Diego Paredes", "diego@demo.pe", "900000013", 9000),
+    await member("Rosa Quispe", "rosa@demo.pe", "900000014", 8000),
+    await member("Kevin Torres", "kevin@demo.pe", "900000015", 7000),
   ];
-  const nadia = member("Nadia Flores", "nadia@demo.pe", "900000016", 1000);
+  const nadia = await member(
+    "Nadia Flores",
+    "nadia@demo.pe",
+    "900000016",
+    1000,
+  );
   run("UPDATE members SET reseller='activo' WHERE id=?", marco);
   run(
     "UPDATE members SET reseller='pendiente',reseller_note='Vendo por Instagram y tengo 30 clientes fijos' WHERE id=?",

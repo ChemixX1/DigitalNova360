@@ -1,7 +1,8 @@
 /**
  * Carteles de los anuncios, dibujados con código: una palabra gigante de fondo,
  * un corte de color y un equipo flotando con la pantalla de lo que se vende.
- * Se miden con el alto de su contenedor, así sirven en la portada, las franjas y la ventana
+ * Se miden con el alto de su contenedor, así sirven en la portada, las franjas y la ventana.
+ * Las franjas de cursos y revendedores y la ventana de entrada llevan una foto, como los accesos a cada sección
  */
 import type { CSSProperties, FC, ReactNode, SVGProps } from "react";
 import { useShop } from "../lib/tienda";
@@ -9,6 +10,7 @@ import type { Ad } from "../lib/tipos";
 import type { Tono } from "./fondo";
 import { ArrowRight } from "./iconos";
 import logos from "./logos.json";
+import rotulos from "./rotulos.json";
 import Bolt from "icono:bolt-bold";
 import Chat from "icono:chat-round-dots-bold";
 import Clip from "icono:videocamera-record-bold";
@@ -33,30 +35,72 @@ import Capas from "icono:layers-bold";
 type Icono = FC<SVGProps<SVGSVGElement>>;
 type Arte = Ad["art"];
 
-/** Nombre en el panel, color y palabra de fondo de cada cartel */
+/** Nombre en el panel, color, palabra de fondo y foto de cada cartel */
 export const carteles: Record<
   Arte,
-  { name: string; tono: Tono; word: string }
+  { name: string; tono: Tono; word?: string; foto?: string }
 > = {
-  nova: { name: "Todo el catálogo", tono: "azul", word: "Nova 360" },
+  nova: { name: "Todo el catálogo", tono: "lima", word: "Nova 360" },
   musica: { name: "Música", tono: "rojo", word: "Música" },
-  edicion: { name: "Edición y diseño", tono: "cian", word: "Edita" },
-  cursos: { name: "Cursos", tono: "naranja", word: "Aprende" },
-  saldo: { name: "Billetera", tono: "verde", word: "Saldo" },
+  edicion: { name: "Edición y diseño", tono: "lima", word: "Edita" },
+  cursos: {
+    name: "Cursos",
+    tono: "naranja",
+    word: "Aprende",
+    foto: "aprende",
+  },
+  saldo: { name: "Billetera", tono: "verde", word: "Saldo", foto: "recarga" },
   comunidad: { name: "Comunidad", tono: "rosa", word: "Chat" },
+  revendedores: { name: "Revendedores", tono: "rosa", foto: "revende" },
   regalo: { name: "Regalo", tono: "ambar", word: "Regalo" },
 };
 export const cartelDe = (ad: Ad) => carteles[ad.art] ?? carteles.nova;
+const rutaDe = (foto: string) => `/secciones/${foto}.webp`;
+/** La portada va con su dibujo. En las franjas y la ventana, o si no lo tiene, va la foto */
+export const fotoDe = (ad: Ad) =>
+  ad.slot !== "portada" || !obras[ad.art] ? cartelDe(ad).foto : undefined;
+/** Trae la foto antes de que haga falta */
+export function Anticipo({ ad }: { ad: Ad }) {
+  const foto = fotoDe(ad);
+  return foto && <link rel="preload" as="image" href={rutaDe(foto)} />;
+}
 
-function Logo({ id }: { id: keyof typeof logos }) {
-  const [w, h, body] = logos[id] as [number, number, string];
-  return (
-    <svg
-      viewBox={`0 0 ${w} ${h}`}
-      className="logo"
-      dangerouslySetInnerHTML={{ __html: body }}
-    />
-  );
+type Dibujo = [number, number, string];
+type Marca = {
+  id: keyof typeof logos;
+  /** Solo cuando el logo es lo único que dice la marca */
+  name?: string;
+};
+const Trazos = ({ de, name }: { de: Dibujo; name?: string }) => (
+  <svg
+    viewBox={`0 0 ${de[0]} ${de[1]}`}
+    className="logo"
+    {...(name && { role: "img", "aria-label": name })}
+    dangerouslySetInnerHTML={{ __html: de[2] }}
+  />
+);
+export const Logo = ({ id, name }: Marca) => (
+  <Trazos de={logos[id] as Dibujo} name={name} />
+);
+/** El logo con su nombre escrito, en una sola tinta */
+export function Rotulo({ id, name }: Marca) {
+  const escrito = {
+    chatgpt: "ChatGPT",
+    crunchyroll: "crunchyroll",
+    capcut: "CapCut",
+  }[id as string];
+  if (escrito)
+    return (
+      <span
+        className="junto"
+        {...(name && { role: "img", "aria-label": name })}
+      >
+        <Logo id={id} />
+        <b aria-hidden="true">{escrito}</b>
+      </span>
+    );
+  const de = (rotulos as Partial<Record<typeof id, unknown>>)[id];
+  return <Trazos de={(de ?? logos[id]) as Dibujo} name={name} />;
 }
 
 /** Los renglones se corren uno a otro, como un estampado */
@@ -112,31 +156,6 @@ const foto = (id: string, big?: boolean) =>
 const Portada = ({ id, big }: { id: string; big?: boolean }) => (
   <img src={foto(id, big)} alt="" width="620" height="400" />
 );
-/** Parte cuadrada de una portada: desde dónde y qué porción del ancho se ve */
-function Recorte({
-  id,
-  at: [x, y, w],
-}: {
-  id: string;
-  at: [number, number, number];
-}) {
-  return (
-    <span>
-      <img
-        src={foto(id, true)}
-        alt=""
-        width="1240"
-        height="800"
-        style={{
-          width: 100 / w + "%",
-          left: (-x / w) * 100 + "%",
-          top: (-y / w / 1.55) * 100 + "%",
-        }}
-      />
-    </span>
-  );
-}
-
 /** Ondas de sonido, siempre las mismas */
 const ondas = Array.from(
   { length: 48 },
@@ -157,16 +176,6 @@ function Ondas({ n = 48 }: { n?: number }) {
   );
 }
 
-const plataformas: [keyof typeof logos, Tono][] = [
-  ["netflix", "netflix"],
-  ["disney", "disney"],
-  ["prime", "prime"],
-  ["hbo", "hbo"],
-  ["crunchyroll", "crunchyroll"],
-  ["spotify", "spotify"],
-  ["youtube", "youtube"],
-  ["dgo", "dgo"],
-];
 /** Cuánto ocupa una palabra a tamaño 1, para que cada columna llene el alto */
 const largo = (word: string) =>
   [...word].reduce(
@@ -193,24 +202,15 @@ function Nova({ word }: { word: string }) {
           />
         ))}
       </div>
-      <i className="suelo" />
-      <Equipo kind="tableta">
-        <div className="mosaico">
-          {plataformas.map(([id, tono]) => (
-            <span key={id} className={id + " t-" + tono}>
-              <Logo id={id} />
-            </span>
-          ))}
-        </div>
-      </Equipo>
-      <div className="vistas">
-        <Recorte
-          id="curso-de-canva-diseno-creatividad-e-inteligencia-artificial"
-          at={[0.04, 0, 0.45]}
-        />
-        <Recorte id="cap-cup-1-celular" at={[0.59, 0.02, 0.41]} />
-        <Recorte id="chat-gpt-plus" at={[0.16, 0.28, 0.36]} />
-      </div>
+      {/* En la portada lo reemplaza el video de src/tienda/anuncio.tsx */}
+      <img
+        className="robot-fijo"
+        src="/anuncio.avif"
+        alt=""
+        width="816"
+        height="704"
+        loading="lazy"
+      />
     </>
   );
 }
@@ -407,12 +407,12 @@ function Monedero() {
 
 function Charla() {
   const talk: [Tono, number, boolean?][] = [
-    ["cian", 24],
+    ["lima", 24],
     ["ambar", 18],
     ["rosa", 21, true],
     ["verde", 26],
     ["rosa", 15, true],
-    ["cian", 20],
+    ["lima", 20],
   ];
   return (
     <>
@@ -462,7 +462,7 @@ function Entrega() {
   );
 }
 
-const obras: Record<Arte, FC<{ word: string }>> = {
+const obras: Partial<Record<Arte, FC<{ word: string }>>> = {
   nova: Nova,
   musica: Oyente,
   edicion: Editor,
@@ -473,9 +473,12 @@ const obras: Record<Arte, FC<{ word: string }>> = {
 };
 
 export function Cartel({ ad }: { ad: Ad }) {
-  const art = ad.art in obras ? ad.art : "nova";
-  const word = ad.word || carteles[art].word;
-  const Obra = obras[art];
+  const foto = fotoDe(ad);
+  if (foto)
+    return <img className="foto" src={rutaDe(foto)} alt="" loading="lazy" />;
+  const art = obras[ad.art] ? ad.art : "nova";
+  const word = ad.word || carteles[art].word || "";
+  const Obra = obras[art]!;
   return (
     <div className={"cartel " + art} aria-hidden="true">
       {art === "nova" ? (
@@ -510,12 +513,14 @@ export const Titular = ({ ad }: { ad: Ad }) =>
 export const Franja = ({ ad }: { ad: Ad }) => (
   <>
     <Cartel ad={ad} />
-    <b className="titular">
-      <Titular ad={ad} />
-    </b>
-    <span>{ad.copy}</span>
+    <span className="rotulo">
+      <b>
+        <Titular ad={ad} />
+      </b>
+      <small>{ad.copy}</small>
+    </span>
     <span className="btn white small">
-      {ad.cta}
+      <span>{ad.cta}</span>
       <ArrowRight />
     </span>
   </>

@@ -1,7 +1,7 @@
 """Objetos de las escenas, hechos con código. X derecha, Y hacia el fondo, Z arriba."""
 import bpy, bmesh, math, random, os
 from math import sin, cos, pi, radians
-from mathutils import Vector, Matrix, Euler
+from mathutils import Vector, Euler
 
 TEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".trabajo")
 
@@ -296,21 +296,7 @@ def en(o, lugar=(0, 0, 0), giro=None, escala=None):
     return o
 
 
-# ---------------------------------------------------------------- plataformas
-def televisor():
-    negro = mat("tv", "#0c0d10", 0.32, 0.4, 0.3)
-    metal = mat("tv-pie", "#9a9da4", 0.28, 1)
-    w, h = 2.16, 1.25
-    cuerpo = contorno([redondeado(w, h, 0.03)], 0.05, negro, 0.012)
-    fondo = en(caja((1.5, 0.1, 0.7), negro, 0.04), (0, 0.06, -0.12))
-    pantalla = lamina(redondeado(w - 0.05, h - 0.05, 0.02), w - 0.05, h - 0.05,
-                      mat("tv-ui", imagen="tv", rug=0.12, emite=1.15), y=-0.0265)
-    pies = []
-    for s in (-1, 1):
-        for y in (-1, 1):
-            pies.append(tubo([(s * 0.74, 0, -h / 2 + 0.01), (s * 0.77, y * 0.09, -h / 2 - 0.05),
-                              (s * 0.80, y * 0.2, -h / 2 - 0.11)], 0.013, metal))
-    return [cuerpo, fondo, pantalla, *pies]
+# ---------------------------------------------------------------- objetos de las portadas
 
 
 def palomita(semilla, m):
@@ -369,75 +355,6 @@ def palomitas(volando=16):
     return o
 
 
-def control():
-    negro = mat("control", "#121317", 0.38, 0, 0.25)
-    gris = mat("botones", "#5b5f69", 0.5)
-    rojo = mat("encendido", "#ff2233", 0.4, emite=1.4)
-    o = [caja((0.2, 0.055, 0.78), negro, 0.024, 5)]
-
-    def boton(x, z, r, m, alto=0.012):
-        o.append(en(torno([(0, alto), (r * 0.82, alto), (r, alto * 0.5), (r, 0)], m, 32), (x, -0.027, z), (90, 0, 0)))
-
-    boton(-0.05, 0.33, 0.021, rojo)
-    boton(0.05, 0.33, 0.021, gris)
-    o.append(en(torno([(0.036, 0), (0.036, 0.012), (0.062, 0.012), (0.066, 0.006), (0.066, 0)], gris, 48), (0, -0.027, 0.2), (90, 0, 0)))
-    boton(0, 0.2, 0.027, gris)
-    for i, z in enumerate((0.08, 0.02, -0.04, -0.10)):
-        for x in (-0.055, 0, 0.055):
-            boton(x, z, 0.018, gris)
-    return o
-
-
-# ---------------------------------------------------------------- cursos
-def birrete():
-    tela = mat("tela", "#111319", 0.78, felpa=0.12, relieve=0.1, escala=240)
-    oro = mat("oro", "#e09a1c", 0.34, 0.55, 0.2)
-    o = [en(caja((1.52, 1.52, 0.05), tela, 0.012, 3), (0, 0, 0.36), (0, 0, 45)),
-         torno([(0.5, 0.34), (0.555, 0.0), (0.56, -0.04), (0.535, -0.045), (0.48, 0.32)], tela, 96),
-         torno([(0.562, 0.005), (0.567, -0.035)], oro, 96),
-         en(torno([(0, 0), (0.05, 0), (0.05, 0.012), (0.03, 0.03), (0, 0.034)], oro, 32), (0, 0, 0.385))]
-    borde = Vector((0.8, -0.27, 0.385))
-    o.append(tubo([(0, 0, 0.405), (0.3, -0.1, 0.4), (0.62, -0.21, 0.394), tuple(borde),
-                   (0.88, -0.3, 0.33), (0.9, -0.32, 0.2), (0.93, -0.33, 0.1)], 0.011, oro))
-    n = Vector((0.93, -0.33, 0.08))
-    o.append(en(torno([(0, 0.05), (0.03, 0.035), (0.036, 0), (0.03, -0.035), (0.036, -0.05), (0.03, -0.06), (0, -0.06)], oro, 24), tuple(n)))
-    r = random.Random(2)
-    for _ in range(70):
-        a, q = r.uniform(0, 2 * pi), math.sqrt(r.random())
-        x, y = cos(a) * q, sin(a) * q
-        o.append(tubo([(n.x + x * 0.024, n.y + y * 0.024, n.z - 0.05), (n.x + x * 0.05 + 0.02, n.y + y * 0.05, n.z - 0.17),
-                       (n.x + x * 0.075 + 0.07, n.y + y * 0.07, n.z - 0.33 + r.uniform(-0.02, 0.02))], 0.0055, oro))
-    return o
-
-
-def libro(img, color, titulo, grueso=0.17, tinta="#e9c46a"):
-    tapa = mat("libro" + img, color, 0.48, 0, 0.12, 0.1, 190)
-    cara = mat("libro-cara" + img, imagen=img, rug=0.48, capa=0.12)
-    papel = mat("hojas" + img, "#e9e0cc", 0.85)
-    W, H = 0.72, 1.0
-    o = [en(caja((W, 0.022, H), tapa, 0.007, 2), (0, -grueso / 2, 0)),
-         en(caja((W, 0.022, H), tapa, 0.007, 2), (0, grueso / 2, 0)),
-         en(caja((0.026, grueso + 0.022, H), tapa, 0.012, 4), (-W / 2 + 0.008, 0, 0)),
-         lamina(redondeado(W - 0.02, H - 0.02, 0.006), W - 0.02, H - 0.02, cara, y=-grueso / 2 - 0.0125)]
-    oro = mat("lomo" + img, tinta, 0.35, 0.3)
-    for z, alto, ancho in ((0.4, 0.012, 0.8), (0.37, 0.006, 0.8), (-0.4, 0.012, 0.8), (-0.37, 0.006, 0.8)):
-        o.append(en(caja((0.002, (grueso + 0.02) * ancho, alto), oro, 0), (-W / 2 - 0.0055, 0, z)))
-    cu = bpy.data.curves.new("titulo", "FONT")
-    cu.body, cu.size, cu.extrude, cu.space_character = titulo, grueso * 0.82, 0.0012, 1.08
-    cu.font = bpy.data.fonts.load("C:/Windows/Fonts/georgiab.ttf", check_existing=True)
-    cu.align_x, cu.align_y = "CENTER", "CENTER"
-    t = bpy.data.objects.new("titulo", cu)
-    bpy.context.scene.collection.objects.link(t)
-    cu.materials.append(oro)
-    # Corre a lo largo del lomo y se lee con el libro echado
-    t.matrix_basis = Matrix.Translation((-W / 2 - 0.0062, 0, 0)) @ Matrix(((0, 0, -1), (0, -1, 0), (-1, 0, 0))).to_4x4()
-    o.append(t)
-    for i in range(9):
-        y = -grueso / 2 + 0.018 + i * (grueso - 0.036) / 8
-        o.append(en(caja((W - 0.05, (grueso - 0.036) / 9 * 0.86, H - 0.05 - 0.004 * (i % 3)), papel, 0), (-0.004 - 0.002 * (i % 2), y, 0)))
-    return o
-
-
 def lapiz():
     amarillo = mat("lapiz", "#e8a10c", 0.32, 0, 0.5)
     madera = mat("madera", "#d9a86c", 0.7)
@@ -450,7 +367,6 @@ def lapiz():
             torno([(0.041, 0.86), (0.041, 0.94), (0.03, 0.965), (0, 0.968)], goma, 36)]
 
 
-# ---------------------------------------------------------------- herramientas
 def camara(acento):
     cuero = mat("cam-cuero", "#101114", 0.55, 0, 0.1, 0.5, 60, tipo="cuero")
     metal = mat("cam-metal", "#4a4e57", 0.36, 0.9, relieve=0.03, escala=300)
@@ -487,17 +403,6 @@ def camara(acento):
     return o
 
 
-def telefono():
-    marco = mat("marco", "#8b8f98", 0.26, 1)
-    vidrio = mat("vidrio", "#060709", 0.08, 0, 0.6)
-    w, h = 0.78, 1.6
-    return [contorno([redondeado(w, h, 0.11)], 0.085, marco, 0.018),
-            lamina(redondeado(w - 0.02, h - 0.02, 0.1), w, h, vidrio, y=-0.0435),
-            lamina(redondeado(w - 0.055, h - 0.055, 0.085), w - 0.055, h - 0.055, mat("app", imagen="movil", rug=0.1, emite=1.0), y=-0.0445),
-            en(lamina(redondeado(0.2, 0.052, 0.026), 0.2, 0.052, vidrio, y=-0.0455), (0, 0, h / 2 - 0.075)),
-            en(caja((0.014, 0.05, 0.16), marco, 0.005, 2), (w / 2 + 0.004, 0, 0.28))]
-
-
 def muestras():
     colores = ["#ff2f55", "#ff6a1a", "#ffb800", "#19b46a", "#00a9c7", "#1f5bff", "#7a3df0"]
     blanco = mat("carta", "#f4f3ef", 0.5, 0, 0.15)
@@ -514,49 +419,6 @@ def muestras():
         o.append(grupo(carta, (0, -0.016 * i, 0), (0, -48 + 16 * i, 0)))
     o.append(en(torno([(0, 0.07), (0.028, 0.07), (0.034, 0.06), (0.034, -0.07), (0, -0.07)], mat("remache", "#d7d9dd", 0.25, 1), 32), (0, -0.05, 0), (90, 0, 0)))
     return o
-
-
-# ---------------------------------------------------------------- recursos
-def caja_abierta(luz):
-    carton = mat("carton", "#a9794a", 0.82, relieve=0.1, escala=55, varia=0.22)
-    lado = mat("carton-n", imagen="lado", rug=0.82, relieve=0.1, escala=55, emite=0.3)
-    cinta = mat("cinta", "#d8c39a", 0.25, 0, 0.5)
-    W, D, H, g = 1.3, 1.05, 0.92, 0.024
-    o = [en(caja((W, D, g), carton, 0.004, 1), (0, 0, -H / 2)),
-         en(caja((g, D, H), carton, 0.004, 1), (-W / 2, 0, 0)), en(caja((g, D, H), carton, 0.004, 1), (W / 2, 0, 0)),
-         en(caja((W, g, H), carton, 0.004, 1), (0, D / 2, 0)), en(caja((W, g, H), carton, 0.004, 1), (0, -D / 2, 0)),
-         lamina([(-W / 2 + 0.004, -H / 2 + 0.004), (W / 2 - 0.004, -H / 2 + 0.004), (W / 2 - 0.004, H / 2 - 0.004), (-W / 2 + 0.004, H / 2 - 0.004)],
-                W, H, lado, y=-D / 2 - g / 2 - 0.0008),
-         en(caja((0.16, 0.004, 0.17), cinta, 0), (0, -D / 2 - g / 2 - 0.002, H / 2 - 0.085)),
-         en(caja((W - 0.06, D - 0.06, 0.01), mat("foco", luz, emite=14), 0), (0, 0, -H / 2 + 0.3))]
-    for ancho, largo, lugar, eje, ang, z in ((W, 0.46, (0, -D / 2, H / 2), "X", 106, 0), (W, 0.46, (0, D / 2, H / 2), "X", -28, 0),
-                                             (D, 0.42, (-W / 2, 0, H / 2), "Y", -62, 90), (D, 0.42, (W / 2, 0, H / 2), "Y", 48, 90)):
-        x = caja((ancho, g * 0.8, largo), carton, 0.004, 1)
-        x.location = (0, 0, largo / 2)
-        a = grupo([x], lugar)
-        a.rotation_euler = (Matrix.Rotation(radians(ang), 4, eje) @ Matrix.Rotation(radians(z), 4, "Z")).to_euler()
-        o.append(a)
-    return o
-
-
-def claqueta():
-    negro = mat("pizarra-n", "#14161b", 0.45, 0, 0.2)
-    metal = mat("bisagra", "#c4c8cf", 0.28, 1)
-    W, H = 1.3, 0.86
-    cara = lamina(redondeado(W - 0.02, H - 0.02, 0.01), W, H, mat("pizarra", imagen="pizarra", rug=0.42, capa=0.15), y=-0.0265)
-    raya = mat("barra", imagen="barra", rug=0.42, capa=0.2)
-    def barra():
-        return [caja((W + 0.02, 0.06, 0.145), negro, 0.008, 2),
-                lamina(redondeado(W + 0.004, 0.13, 0.006), W + 0.02, 0.145, raya, y=-0.0308)]
-    abajo = grupo(barra(), (0, 0, H / 2 + 0.075))
-    arriba = barra()
-    for x in arriba:
-        x.location.x += W / 2
-        x.location.z += 0.0725
-    arriba = grupo(arriba, (-W / 2, 0, H / 2 + 0.15), (0, -20, 0))
-    tornillo = [en(torno([(0, 0.02), (0.02, 0.018), (0.026, 0.008), (0.026, 0)], metal, 28), (-W / 2 + x, -0.03, H / 2 + z), (90, 0, 0))
-                for x, z in ((0.05, 0.045), (0.05, 0.11), (0.115, 0.075))]
-    return [caja((W, 0.05, H), negro, 0.01, 2), cara, abajo, arriba, *tornillo]
 
 
 def rollo():
@@ -578,23 +440,3 @@ def rollo():
         return (x + w * 0.2 * sin(k), w * cos(k) + 0.12 * sin(u * 6), z + w * sin(k))
     o.append(superficie(f, 60, 2, cinta))
     return o
-
-
-def foto(img):
-    m = mat("f" + img, imagen=img, rug=0.32, capa=0.35)
-    w, h = 0.66, 0.56
-    f = lambda u, v: ((u - 0.5) * w, -0.09 * (1 - (2 * u - 1) ** 2) - 0.03 * v, (v - 0.5) * h)
-    return [superficie(f, 20, 6, m, grosor=0.006)]
-
-
-def letra(texto, color, talla=0.78):
-    cu = bpy.data.curves.new("letra", "FONT")
-    cu.body = texto
-    cu.font = bpy.data.fonts.load("C:/Windows/Fonts/ariblk.ttf", check_existing=True)
-    cu.size, cu.extrude, cu.bevel_depth, cu.bevel_resolution = talla, 0.075, 0.012, 3
-    cu.align_x, cu.align_y = "CENTER", "CENTER"
-    o = bpy.data.objects.new("letra", cu)
-    bpy.context.scene.collection.objects.link(o)
-    cu.materials.append(mat("letra", color, 0.3, 0, 0.4))
-    o.rotation_euler = (pi / 2, 0, 0)
-    return [o]

@@ -8,7 +8,7 @@ import {
   whatsapp,
 } from "../lib/tienda";
 import type { Ad, Supplier } from "../lib/tipos";
-import { Cartel, cartelDe, carteles, Franja } from "../ui/carteles";
+import { Cartel, cartelDe, carteles, fotoDe, Franja } from "../ui/carteles";
 import { Campo, Enlace, Modal, Opcion, Tabla } from "../ui/piezas";
 import { Encabezado, fromDay, toDay, usePanel } from "./base";
 import { Message, Pencil, Plus } from "../ui/iconos";
@@ -230,7 +230,7 @@ export function Anuncios() {
                   id: edit.id || "a-" + Date.now().toString(36),
                   slot: f.slot,
                   art: f.art,
-                  word: f.word,
+                  word: f.word ?? edit.word,
                   title: f.title,
                   copy: f.copy,
                   cta: f.cta,
@@ -248,6 +248,7 @@ export function Anuncios() {
           >
             <div
               className={"promo anuncio t-" + cartelDe(draft).tono}
+              data-de={fotoDe(draft)}
               aria-hidden="true"
             >
               <Franja ad={draft} />
@@ -307,14 +308,16 @@ export function Anuncios() {
                   ))}
                 </select>
               </Campo>
-              <Campo label="Palabra de fondo">
-                <input
-                  name="word"
-                  maxLength={14}
-                  placeholder={cartelDe(draft).word}
-                  defaultValue={edit.word}
-                />
-              </Campo>
+              {!fotoDe(draft) && (
+                <Campo label="Palabra de fondo">
+                  <input
+                    name="word"
+                    maxLength={14}
+                    placeholder={cartelDe(draft).word}
+                    defaultValue={edit.word}
+                  />
+                </Campo>
+              )}
               <Campo label="Desde">
                 <input
                   name="start"

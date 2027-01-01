@@ -1,0 +1,430 @@
+/*
+ * Entrada: la corriente llega por los circuitos, enciende el aro,
+ * un rayo trae la N y la tienda aparece por dentro del aro.
+ * El fondo es blanco o negro puro según el tema, y lo que era luz pasa a verde sobre el blanco.
+ * Los tiempos de aquí van con los de intro.tsx y rayo.tsx.
+ */
+@property --hueco {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+/* Sin barra de desplazamiento antes de la entrada ni junto a ella */
+@media (prefers-reduced-motion: no-preference) {
+  :root:is(:has(#root:empty), :has(.intro)) {
+    scrollbar-color: transparent transparent;
+  }
+  /* La tienda se dibuja recién con el emblema completo, así nada lo traba */
+  :root:has(.intro:not(.lista)) #root > :not(.intro) {
+    content-visibility: hidden;
+  }
+  :root:has(.intro) .catalog-blocks > * {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 800px;
+  }
+}
+.intro {
+  --lado: min(94vw, 72dvh, 760px);
+  --cy: calc(50% - var(--lado) * 0.1);
+  /* Radio del aro dentro del emblema */
+  --r: calc(var(--lado) * 0.2719);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* La D con su canto, el filo de la N, lo encendido del aro y la corriente */
+  --d-1: #2b2f29;
+  --d-2: #171a16;
+  --d-3: #050604;
+  --d-4: #1d211b;
+  --d-canto: #9aa394;
+  --n-filo: #3fae00;
+  --fina: #5cc81f;
+  --brasa: #a5f53c;
+  --brasa-2: #d9ff9c;
+  --pista: #57c21c;
+  --pista-viva: #45d600;
+  --luz: #1f8a00;
+  --candente: #b4ff52;
+  --trozo: #3aa800;
+  --mezcla: multiply;
+  --halo: 0.62;
+}
+[data-theme="dark"] .intro {
+  --d-1: #fff;
+  --d-2: #f3f4f5;
+  --d-3: #d3d5d7;
+  --d-4: #e6e7e8;
+  --d-canto: #5d6368;
+  --n-filo: #c6ff6e;
+  --fina: #b6f58c;
+  --brasa: #c9ff8a;
+  --brasa-2: #fbfff2;
+  --pista: #8fdc5c;
+  --pista-viva: #a5f53c;
+  --luz: #f4ffe0;
+  --candente: #f6ffe4;
+  --trozo: #dfffc0;
+  --mezcla: screen;
+  --halo: 1;
+}
+/* El hueco crece desde el centro y al llegar al aro se lo lleva hacia fuera */
+.telon {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% var(--cy),
+    transparent calc(var(--hueco) - 1px),
+    var(--bg) var(--hueco)
+  );
+}
+.emblema {
+  position: absolute;
+  top: calc(var(--cy) - var(--lado) / 2);
+  left: calc(50% - var(--lado) / 2);
+  width: var(--lado);
+  height: var(--lado);
+  animation: intro-golpe 0.34s 0.98s;
+}
+.emblema svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Aro */
+.halo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  mask-image: conic-gradient(
+    #000b,
+    #000 36deg,
+    #0007 92deg,
+    #000 142deg,
+    #0007 205deg,
+    transparent 262deg 286deg,
+    #0008 318deg,
+    #000b
+  );
+  animation: intro-encender 0.7s 0.97s forwards;
+}
+.halo::before {
+  content: "";
+  opacity: var(--halo);
+  position: absolute;
+  inset: 22.8%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 calc(var(--lado) * 0.012) calc(var(--lado) * 0.004) #5bff18b3,
+    0 0 calc(var(--lado) * 0.05) calc(var(--lado) * 0.008) #3bf00080,
+    0 0 calc(var(--lado) * 0.13) calc(var(--lado) * 0.02) #2dff0038,
+    inset 0 0 calc(var(--lado) * 0.012) calc(var(--lado) * 0.004) #5bff1899,
+    inset 0 0 calc(var(--lado) * 0.06) calc(var(--lado) * 0.008) #3bf0004d;
+}
+.aro {
+  /* Cuántas veces cabe el aro en el hueco */
+  scale: max(1, tan(atan2(var(--hueco), var(--r))));
+}
+.traza {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 44;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  animation: intro-trazar 0.72s 0.34s cubic-bezier(0.5, 0, 0.3, 1) forwards;
+}
+.chispa {
+  fill: none;
+  stroke: var(--luz);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.02 2;
+  stroke-dashoffset: 0.02;
+  opacity: 0;
+  animation:
+    intro-correr 0.72s 0.34s cubic-bezier(0.5, 0, 0.3, 1) forwards,
+    intro-chispa 0.72s 0.34s;
+}
+
+/* Circuitos */
+.circuitos g {
+  --t: calc(var(--i, 0) * 0.045s);
+  stroke: var(--pista);
+  stroke-width: 1.7;
+  fill: none;
+}
+.circuitos .vivo {
+  stroke: var(--pista-viva);
+  stroke-width: 2.4;
+}
+.pista {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  animation: intro-trazar 0.42s calc(0.06s + var(--t))
+    cubic-bezier(0.4, 0, 0.3, 1) forwards;
+}
+.pulso {
+  stroke: var(--luz);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.12 2;
+  stroke-dashoffset: 0.12;
+  opacity: 0;
+  animation: intro-pulso 1.1s calc(0.5s + var(--t) * 3) infinite;
+}
+.nodo,
+.remate,
+.uniones circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-brotar 0.3s calc(0.02s + var(--t)) backwards
+    cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.remate {
+  opacity: 0.5;
+  animation-delay: calc(0.4s + var(--t));
+}
+.circuitos .uniones {
+  --t: 0.32s;
+  fill: #7cf01c;
+  stroke: none;
+}
+
+/* Letras */
+.letras {
+  position: absolute;
+  inset: 0;
+}
+.de {
+  animation: intro-de 0.42s 0.56s cubic-bezier(0.15, 0.85, 0.25, 1) backwards;
+}
+.grietas {
+  fill: var(--bg);
+  animation: intro-ver 0.01s 1s backwards;
+}
+/* Nace dentro del destello, un instante después del golpe */
+.ene {
+  animation: intro-ver 0.01s 0.985s backwards;
+}
+.candente {
+  fill: var(--candente);
+  opacity: 0;
+  animation: intro-enfriar 0.5s 0.985s;
+}
+/* El rayo, que dibuja rayo.tsx: su luz se mezcla con el emblema sin taparlo */
+.tormenta {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: var(--mezcla);
+}
+.trozo {
+  fill: var(--trozo);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-saltar 0.62s 1s cubic-bezier(0.1, 0.7, 0.4, 1);
+}
+.reflejo path[fill] {
+  translate: -90px;
+  animation: intro-barrer 0.75s 1.36s cubic-bezier(0.4, 0, 0.5, 1) forwards;
+}
+
+/* Nombre y avance */
+.firma {
+  position: absolute;
+  top: calc(var(--cy) + var(--lado) * 0.335);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--lado) * 0.045);
+  width: calc(var(--lado) * 0.6);
+  translate: -50%;
+}
+.nombre {
+  width: 100%;
+  height: auto;
+}
+.firma .nombre > g > * {
+  animation: intro-subir 0.5s 1.16s cubic-bezier(0.15, 0.85, 0.25, 1) backwards;
+}
+.firma .nombre > g > :nth-child(2) {
+  animation-delay: 1.24s;
+}
+.firma .nombre > g > :nth-child(3) {
+  animation-delay: 1.32s;
+}
+.avance {
+  width: 72%;
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  overflow: hidden;
+  animation: intro-ver 0.4s 0.2s backwards;
+}
+.avance i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #2fb800, #a5f53c);
+  transform-origin: 0;
+  scale: 0.84 1;
+  transition: scale 1.95s cubic-bezier(0.35, 0.3, 0.5, 1);
+}
+@starting-style {
+  .avance i {
+    scale: 0 1;
+  }
+}
+.intro.lista .avance i {
+  scale: 1;
+  transition: scale 0.28s ease-out;
+}
+
+/* Salida */
+.intro.abre {
+  pointer-events: none;
+  animation: intro-abrir 1.05s cubic-bezier(0.6, 0, 0.35, 1) forwards;
+}
+.abre :is(.circuitos, .firma, .halo, .golpe, .tormenta) {
+  animation: intro-irse 0.22s forwards;
+}
+.abre .letras {
+  animation: intro-cruzar 0.52s cubic-bezier(0.5, 0, 0.8, 0.5) forwards;
+}
+.abre .aro {
+  animation: intro-irse 0.2s 0.54s forwards;
+}
+.abre .aro g {
+  mask: none;
+}
+:root:has(.intro:not(.abre)) .hero-copy > div {
+  animation-play-state: paused;
+}
+
+@keyframes intro-ver {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes intro-irse {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes intro-trazar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes intro-correr {
+  to {
+    stroke-dashoffset: -0.98;
+  }
+}
+@keyframes intro-chispa {
+  8%,
+  86% {
+    opacity: 1;
+  }
+}
+@keyframes intro-pulso {
+  12%,
+  70% {
+    opacity: 1;
+  }
+  90%,
+  to {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+@keyframes intro-brotar {
+  from {
+    scale: 0;
+  }
+}
+@keyframes intro-de {
+  from {
+    opacity: 0;
+    transform: translateX(-9%) skewX(-14deg);
+  }
+}
+@keyframes intro-enfriar {
+  from,
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes intro-saltar {
+  from {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: var(--x) var(--y);
+    rotate: var(--g);
+    scale: 0.4;
+  }
+}
+@keyframes intro-golpe {
+  20% {
+    transform: translate(-0.7%, 0.9%) scale(1.012);
+  }
+  45% {
+    transform: translate(0.45%, -0.5%);
+  }
+  70% {
+    transform: translate(-0.2%, 0.2%);
+  }
+}
+/* El aro se enciende con cada una de las tres descargas */
+@keyframes intro-encender {
+  2%,
+  18%,
+  35%,
+  to {
+    opacity: 1;
+  }
+  14% {
+    opacity: 0.4;
+  }
+  31% {
+    opacity: 0.6;
+  }
+}
+@keyframes intro-barrer {
+  to {
+    translate: 460px;
+  }
+}
+@keyframes intro-subir {
+  from {
+    opacity: 0;
+    translate: 0 26px;
+  }
+}
+@keyframes intro-cruzar {
+  to {
+    opacity: 0;
+    scale: 2.3;
+  }
+}
+@keyframes intro-abrir {
+  to {
+    --hueco: 80vmax;
+  }
+}

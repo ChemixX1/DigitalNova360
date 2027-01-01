@@ -1,4 +1,11 @@
-import { fields, mainPlan, shortDate, soles, useShop } from "../lib/tienda";
+import {
+  doorUrl,
+  fields,
+  mainPlan,
+  shortDate,
+  soles,
+  useShop,
+} from "../lib/tienda";
 import { Insignia } from "../ui/iconos";
 import { Campo, Enlace, Titulo } from "../ui/piezas";
 
@@ -9,7 +16,7 @@ const perks = [
 ] as const;
 
 export function Revendedores() {
-  const { data, save, busy, open, go } = useShop();
+  const { data, save, busy, path, go } = useShop();
   const { user, config } = data;
   const off = config.resellerDiscount;
   const fee = config.resellerFee;
@@ -38,12 +45,12 @@ export function Revendedores() {
             <p>{copy}</p>
             {state === "nuevo" && (
               <div className="row">
-                <button className="btn white" onClick={() => open("registro")}>
+                <Enlace className="btn white" href={doorUrl("registro", path)}>
                   Crear cuenta
-                </button>
-                <button className="btn ghost" onClick={() => open("ingresar")}>
+                </Enlace>
+                <Enlace className="btn ghost" href={doorUrl("ingresar", path)}>
                   Ya tengo cuenta
-                </button>
+                </Enlace>
               </div>
             )}
             {state === "vigente" && (

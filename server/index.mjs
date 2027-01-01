@@ -1,3 +1,13 @@
+/**
+ * Arranca la tienda. Con --production sirve lo compilado y con --demo usa datos ficticios en memoria.
+ *
+ * PORT y HOST: dónde escucha
+ * NOVA_HTTPS=1: cookies seguras y HSTS, hace falta al publicar con https
+ * NOVA_PROXY: cuántos proxies tiene delante
+ * NOVA_ADMIN_KEY y NOVA_SECRET_KEY: reemplazan a .data/panel.txt y a .data/cifrado.txt
+ *
+ * Respalda .data completa y en privado: sin cifrado.txt no se recuperan las contraseñas guardadas.
+ */
 import express from "express";
 import helmet from "helmet";
 import { randomBytes } from "node:crypto";

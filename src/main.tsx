@@ -1,10 +1,13 @@
 import {
+  Activity,
   Component,
   lazy,
+  startTransition,
   StrictMode,
   Suspense,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -17,11 +20,21 @@ import "./estilos/tienda.css";
 import "./estilos/cuenta.css";
 import "./estilos/arte.css";
 import "./estilos/carteles.css";
-import { api, read, ShopContext, soles, write } from "./lib/tienda";
+import "./estilos/intro.css";
+import {
+  api,
+  backFrom,
+  doorOf,
+  read,
+  ShopContext,
+  soles,
+  write,
+} from "./lib/tienda";
 import type { Popup } from "./lib/tienda";
 import type { Line, Store } from "./lib/tipos";
 import { BarraMovil, Cabecera, Pie, Ventanas } from "./ui/marco";
 import { fondoDe, tonos } from "./ui/fondo";
+import { conIntro, Intro } from "./ui/intro";
 import { Brand, tonoDe } from "./ui/marca";
 import { Enlace, Titulo } from "./ui/piezas";
 import { Inicio, Favoritos } from "./tienda/inicio";
@@ -29,6 +42,7 @@ import { Producto } from "./tienda/producto";
 import { Carrito } from "./tienda/carrito";
 import { Accesos } from "./cuenta/accesos";
 import { Billetera } from "./cuenta/billetera";
+import { Ingreso } from "./cuenta/ingreso";
 import { Perfil } from "./cuenta/perfil";
 import { Comunidad } from "./comunidad/foro";
 import { Ayuda, Legal, Soporte } from "./comunidad/ayuda";
@@ -62,12 +76,26 @@ const readCart = (): Line[] => {
     return [];
   }
 };
-const urlNow = () => location.pathname + location.search;
+const plain = (url: string) => {
+  try {
+    return decodeURI(url);
+  } catch {
+    return url;
+  }
+};
+const urlNow = () => plain(location.pathname + location.search);
+/** La dirección y la página de la tienda, que al ir a ingresar queda detrás */
+type Route = { url: string; store: string | null };
+const routeTo = (url: string, last?: Route): Route => ({
+  url,
+  store: doorOf(url) ? (last?.store ?? null) : url,
+});
 
 function App() {
   const [data, setData] = useState<Store | null>(null);
   const [offline, setOffline] = useState("");
-  const [path, setPath] = useState(urlNow);
+  const [intro, setIntro] = useState(conIntro);
+  const [{ url, store }, setRoute] = useState(() => routeTo(urlNow()));
   const [popup, open] = useState<Popup>(null);
   const [toast, setToast] = useState<{
     text: string;
@@ -85,19 +113,23 @@ function App() {
   );
   const [cart, setCartState] = useState<Line[]>(readCart);
   const main = useRef<HTMLElement>(null);
+  const scroll = useRef(0);
   const toastRef = useRef<HTMLDivElement>(null);
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (first = false) => {
     try {
-      setData(await api<Store>("store"));
+      const store = await api<Store>("store");
+      // La primera vez se arma por partes, para no trabar la entrada
+      if (first) startTransition(() => setData(store));
+      else setData(store);
       setOffline("");
     } catch (e) {
       setOffline((e as Error).message);
     }
   }, []);
   useEffect(() => {
-    reload();
-    const back = () => setPath(urlNow());
+    reload(true);
+    const back = () => setRoute((last) => routeTo(urlNow(), last));
     // Al volver a la pestaña se refrescan saldo y vencimientos
     const focus = () => document.visibilityState === "visible" && reload();
     addEventListener("popstate", back);
@@ -115,8 +147,15 @@ function App() {
     }
     const [to, hash] = url.split("#");
     open(null);
-    history.pushState(null, "", url);
-    setPath(decodeURI(to) || "/");
+    // Las páginas para ingresar no se quedan en el historial
+    const fromDoor = doorOf(location.pathname);
+    if (fromDoor && history.state?.from === url) return history.back();
+    if (fromDoor) history.replaceState(history.state, "", url);
+    else {
+      scroll.current = scrollY;
+      history.pushState(doorOf(url) && { from: urlNow() }, "", url);
+    }
+    setRoute((last) => routeTo(plain(to) || "/", last));
     requestAnimationFrame(() => {
       const target = hash && document.getElementById(hash);
       if (target) target.scrollIntoView();
@@ -128,7 +167,7 @@ function App() {
   }, []);
   const notify = useCallback((text: string, bad = false) => {
     if (bad) setError(text);
-    if (bad && document.querySelector("dialog[open]")) return;
+    if (bad && document.querySelector("dialog[open], .ingreso")) return;
     setToast({ text, bad, n: Date.now() });
   }, []);
   const clearError = useCallback(() => setError(""), []);
@@ -164,8 +203,9 @@ function App() {
     document.documentElement.dataset.theme = theme;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", theme === "dark" ? "#0b0d12" : "#ffffff");
+      ?.setAttribute("content", theme === "dark" ? "#000000" : "#ffffff");
   }, [theme]);
+  const endIntro = useCallback(() => setIntro(false), []);
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -177,22 +217,39 @@ function App() {
     return () => removeEventListener("keydown", keys);
   }, []);
 
+  const door = doorOf(url);
+  const path = store ?? url;
   const page = path.split("?")[0];
   const product = page.startsWith("/producto/")
     ? data?.items.find((p) => p.id === page.slice(10))
     : undefined;
   const title =
+    (door && (door === "registro" ? "Crear cuenta" : "Ingresar")) ??
     product?.name ??
     routes[page]?.[0] ??
     (page.startsWith("/panel") ? "Panel" : "Página no encontrada");
   useEffect(() => {
     document.title = title + " | Digital Nova360";
   }, [title]);
+  // Con la cuenta abierta no hay nada que hacer en esas páginas
+  const signed = !!data?.user;
+  useEffect(() => {
+    if (door && signed) go(backFrom(url));
+  }, [door, signed, url, go]);
+  const outside = useRef(door);
+  useLayoutEffect(() => {
+    if (outside.current && !door) {
+      scrollTo(0, scroll.current);
+      main.current?.focus({ preventScroll: true });
+    }
+    outside.current = door;
+  }, [door]);
 
   const shop = useMemo(
     () =>
       data && {
         data,
+        intro,
         path,
         go,
         open,
@@ -233,6 +290,7 @@ function App() {
       },
     [
       data,
+      intro,
       path,
       go,
       notify,
@@ -248,17 +306,22 @@ function App() {
     ],
   );
 
+  // Va primero en las dos salidas, así no vuelve a empezar cuando llega la tienda
+  const splash = intro && <Intro ready={!!data || !!offline} done={endIntro} />;
   if (!shop)
     return (
-      <div className="boot" role="status">
-        <Brand />
-        <p>{offline || "Cargando tienda"}</p>
-        {offline && (
-          <button className="btn main" onClick={reload}>
-            Reintentar
-          </button>
-        )}
-      </div>
+      <>
+        {splash}
+        <div className="boot" role="status">
+          <Brand />
+          <p>{offline || "Cargando tienda"}</p>
+          {offline && (
+            <button className="btn main" onClick={() => reload(true)}>
+              Reintentar
+            </button>
+          )}
+        </div>
+      </>
     );
   const inPanel = page === "/panel" || page.startsWith("/panel/");
   const view = inPanel ? (
@@ -279,46 +342,58 @@ function App() {
     />
   );
   return (
-    <ShopContext.Provider value={shop}>
-      <a className="skip" href="#contenido">
-        Ir al contenido
-      </a>
-      {inPanel ? (
-        <Suspense fallback={<div className="boot">Abriendo el panel</div>}>
-          {view}
-        </Suspense>
-      ) : (
-        <>
-          <Cabecera />
-          <main
-            id="contenido"
-            ref={main}
-            tabIndex={-1}
-            // Botones y enlaces toman el color del apartado o del producto
-            className={
-              "wrap t-" + (product ? tonoDe(product.id) : tonos[fondoDe(path)])
-            }
-          >
-            <Suspense fallback={<p className="muted">Cargando</p>}>
-              {view}
-            </Suspense>
-          </main>
-          <Pie />
-          <BarraMovil />
-        </>
-      )}
-      <Ventanas popup={popup} />
-      <div
-        className="toast"
-        popover="manual"
-        ref={toastRef}
-        role="status"
-        hidden={!toast}
-        data-bad={toast?.bad || undefined}
-      >
-        {toast?.text}
-      </div>
-    </ShopContext.Provider>
+    <>
+      {splash}
+      <ShopContext.Provider value={shop}>
+        <a className="skip" href="#contenido">
+          Ir al contenido
+        </a>
+        {door && <Ingreso kind={door} back={backFrom(url)} />}
+        {/* La página de antes sigue armada: conserva el plan, la nota y el cupón */}
+        {store && (
+          <Activity mode={door ? "hidden" : "visible"}>
+            {inPanel ? (
+              <Suspense
+                fallback={<div className="boot">Abriendo el panel</div>}
+              >
+                {view}
+              </Suspense>
+            ) : (
+              <>
+                <Cabecera />
+                <main
+                  id={door ? undefined : "contenido"}
+                  ref={main}
+                  tabIndex={-1}
+                  // Botones y enlaces toman el color del apartado o del producto
+                  className={
+                    "wrap t-" +
+                    (product ? tonoDe(product.id) : tonos[fondoDe(path)])
+                  }
+                >
+                  <Suspense fallback={<p className="muted">Cargando</p>}>
+                    {view}
+                  </Suspense>
+                </main>
+                <Pie />
+                <BarraMovil />
+              </>
+            )}
+          </Activity>
+        )}
+        <Ventanas popup={popup} espera={intro} />
+        <div
+          className="toast"
+          popover="manual"
+          ref={toastRef}
+          role="status"
+          hidden={!toast}
+          data-bad={toast?.bad || undefined}
+        >
+          {toast?.text}
+        </div>
+      </ShopContext.Provider>
+    </>
   );
 }
 

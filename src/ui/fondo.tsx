@@ -17,12 +17,12 @@ type Lienzo = {
 const { sin, cos, PI, abs, exp, sqrt } = Math;
 const vuelta = PI * 2;
 /** Lista de n pasos, con el avance de 0 a 1 */
-const pasos = <T,>(n: number, f: (t: number, i: number) => T) =>
+export const pasos = <T,>(n: number, f: (t: number, i: number) => T) =>
   Array.from({ length: n }, (_, i) => f(n > 1 ? i / (n - 1) : 0, i));
 /** Campana centrada en cero */
-const campana = (v: number, ancho: number) =>
+export const campana = (v: number, ancho: number) =>
   exp(-(v * v) / (2 * ancho * ancho));
-const polar = (x: number, y: number, r: number, a: number): Punto => [
+export const polar = (x: number, y: number, r: number, a: number): Punto => [
   x + r * cos(a),
   y + r * sin(a),
 ];
@@ -414,13 +414,12 @@ const motivos = {
 
 export type NombreFondo = keyof typeof motivos;
 export type Tono =
-  | "azul"
+  | "lima"
   | "rojo"
   | "naranja"
   | "ambar"
   | "verde"
   | "turquesa"
-  | "cian"
   | "rosa"
   | "acero"
   | Marca;
@@ -441,25 +440,25 @@ type Marca =
   | "canva";
 /** Color vivo de cada apartado, los degradados están en estilos/color.css */
 export const tonos: Record<NombreFondo, Tono> = {
-  portada: "azul",
+  portada: "lima",
   plataformas: "rojo",
   cursos: "naranja",
-  herramientas: "cian",
+  herramientas: "lima",
   recursos: "verde",
   combos: "ambar",
   favoritos: "rosa",
-  carrito: "azul",
-  compras: "azul",
+  carrito: "lima",
+  compras: "lima",
   billetera: "verde",
-  perfil: "cian",
-  foro: "cian",
+  perfil: "lima",
+  foro: "lima",
   comunidad: "rosa",
   soporte: "turquesa",
   ayuda: "ambar",
   revendedores: "naranja",
   gestor: "naranja",
   legal: "acero",
-  panel: "azul",
+  panel: "lima",
 };
 /** Clases del contenedor que lleva un fondo */
 export const pantalla = (de: NombreFondo, tono: Tono = tonos[de]) =>

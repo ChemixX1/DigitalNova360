@@ -1,24 +1,23 @@
 import { useEffect, useRef, useState } from "react";
+import { quieto } from "../lib/movimiento";
+import { Lema, Nombre, Signo } from "./emblema";
 import type { Tono } from "./fondo";
 
-export function Brand() {
-  return (
-    <span className="brand">
-      <svg viewBox="0 0 44 44" aria-hidden="true">
-        <rect width="44" height="44" rx="12" fill="#1f4dff" />
-        <path
-          d="M6.6 34 13.32 10h7.08l5.3 13.2L29.4 10h8l-6.72 24H23.6l-5.3-13.2L14.6 34Z"
-          fill="#fff"
-        />
-      </svg>
-      <span>
-        Digital Nova<span>360</span>
-      </span>
+/** Logo del cliente con su nombre y, menos en la barra, su lema */
+export const Brand = ({ lema = true }: { lema?: boolean }) => (
+  <span className="brand" role="img" aria-label="Digital Nova360">
+    <Signo />
+    <span>
+      <Nombre />
+      {lema && <Lema />}
     </span>
-  );
-}
+  </span>
+);
 
-/** Color original de cada producto y si tiene video, sus archivos son public/productos/<id> */
+/**
+ * Color original de cada producto y si tiene video. Sus archivos están en public/productos:
+ * <id>.webp de 1240 × 800 y <id>-m.webp de 620 × 400. El que no figure aquí muestra su nombre.
+ */
 const productos: Record<string, { tono: Tono; video?: true }> = {
   "netflix-personal-4k-premium": { tono: "netflix", video: true },
   "disney-7espn": { tono: "disney", video: true },
@@ -33,7 +32,7 @@ const productos: Record<string, { tono: Tono; video?: true }> = {
   "cap-cut-pro-pc-o-laptop": { tono: "capcut-pc" },
   "cap-cut-pro-cuenta-personal": { tono: "capcut-pro" },
   "canva-pro": { tono: "canva" },
-  "edita-como-un-pro": { tono: "azul" },
+  "edita-como-un-pro": { tono: "lima" },
   "curso-de-edicion-de-video-pro-con-capcut-carles-trujillo": {
     tono: "capcut",
   },
@@ -45,7 +44,7 @@ const productos: Record<string, { tono: Tono; video?: true }> = {
   "descubre-el-mundo-de-los-productos-digitales-con-hotmart-e-ia": {
     tono: "naranja",
   },
-  "meta-ads-claude-publicidad-con-ai": { tono: "azul" },
+  "meta-ads-claude-publicidad-con-ai": { tono: "lima" },
   "crea-tu-propio-influencer-digital-con-inteligencia-artificial": {
     tono: "capcut-pro",
   },
@@ -54,7 +53,7 @@ const productos: Record<string, { tono: Tono; video?: true }> = {
   },
   "mega-pack-de-recursos-para-edicion-de-video": { tono: "turquesa" },
 };
-export const tonoDe = (id: string): Tono => productos[id]?.tono ?? "azul";
+export const tonoDe = (id: string): Tono => productos[id]?.tono ?? "lima";
 
 /** Se reproduce una vez al pasar el cursor o enfocar la tarjeta, y vuelve a la imagen */
 function Clip({ src, start }: { src: string; start: boolean }) {
@@ -63,12 +62,7 @@ function Clip({ src, start }: { src: string; start: boolean }) {
   useEffect(() => {
     const video = ref.current;
     const area = video?.closest("article") ?? video?.parentElement;
-    if (
-      !video ||
-      !area ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
+    if (!video || !area || quieto()) return;
     const stop = () => {
       video.pause();
       setOn(false);

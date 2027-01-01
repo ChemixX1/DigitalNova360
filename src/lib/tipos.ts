@@ -7,7 +7,14 @@ export type Ad = {
   href: string;
   enabled: boolean;
   art:
-    "nova" | "musica" | "edicion" | "cursos" | "saldo" | "comunidad" | "regalo";
+    | "nova"
+    | "musica"
+    | "edicion"
+    | "cursos"
+    | "saldo"
+    | "comunidad"
+    | "revendedores"
+    | "regalo";
   /** Palabra gigante del cartel, si falta se usa la suya */
   word?: string;
   start: string;

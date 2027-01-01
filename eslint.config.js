@@ -5,6 +5,7 @@ export default ts.config(
   {
     ignores: [
       "dist/**",
+      "muestra/dist/**",
       "node_modules/**",
       ".data/**",
       "movil/.herramientas/**",
@@ -13,11 +14,11 @@ export default ts.config(
   },
   js.configs.recommended,
   ...ts.configs.recommended,
+  { files: ["**/*.mjs"], languageOptions: { globals: globals.node } },
   {
-    files: ["src/**/*.{ts,tsx}"],
+    files: ["src/**/*.{ts,tsx}", "muestra/**/*.mjs"],
     languageOptions: { globals: globals.browser },
   },
-  { files: ["**/*.mjs"], languageOptions: { globals: globals.node } },
   {
     files: ["e2e/**/*.mjs", "scripts/**/*.mjs"],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },

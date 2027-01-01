@@ -12,22 +12,36 @@
   font-weight: 200 800;
   font-display: swap;
 }
+/* Los títulos de las secciones del inicio */
+@font-face {
+  font-family: Montserrat;
+  src: url("@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
 :root {
   --bg: #ffffff;
   --card: #ffffff;
-  --soft: #f3f4f7;
-  --line: #e4e7ed;
-  --field: #8a92a3;
-  --text: #10131a;
-  --sub: #586070;
-  --ok: #0b6e46;
-  --ok-bg: #e2f4ea;
+  --soft: #f4f5f3;
+  --line: #e4e6e2;
+  --field: #888e85;
+  --text: #10120f;
+  --sub: #595e56;
+  --ok: #347c00;
+  --ok-bg: #e4fbcf;
   --warn: #7d4a00;
   --warn-bg: #fcefd9;
   --bad: #ad231c;
   --bad-bg: #fde9e7;
-  --lift: 0 22px 44px -26px #10131a59;
-  --head: 76px;
+  /* Los dos verdes del logo y el lima de los botones */
+  --nova: #45bd00;
+  --nova-2: #7bee17;
+  --lima: #5fe00f;
+  --lift: 0 22px 44px -26px #10120f59;
+  --head: 72px;
+  /* Lo que baja la barra en el logo */
+  --cae: 24px;
   color-scheme: light;
   font:
     15px/1.5 DM,
@@ -38,19 +52,21 @@
   scrollbar-gutter: stable;
 }
 [data-theme="dark"] {
-  --bg: #0b0d12;
-  --card: #12151c;
-  --soft: #1b1f2a;
-  --line: #262b38;
-  --field: #6b7488;
-  --text: #eef1f6;
-  --sub: #a3abba;
-  --ok: #73dba9;
-  --ok-bg: #10301f;
+  --bg: #000000;
+  --card: #0d0e0d;
+  --soft: #191b19;
+  --line: #282b27;
+  --field: #6f756c;
+  --text: #f2f4f0;
+  --sub: #a7aca3;
+  --ok: #8df03c;
+  --ok-bg: #5fe00f2b;
   --warn: #f2c078;
   --warn-bg: #35270f;
   --bad: #ff9f97;
   --bad-bg: #3d1b1a;
+  --nova: #5fe00f;
+  --nova-2: #b4ff52;
   --lift: 0 22px 44px -22px #000000b3;
   color-scheme: dark;
 }
@@ -64,7 +80,7 @@ body {
   min-width: 320px;
   -webkit-font-smoothing: antialiased;
 }
-body:has(dialog[open]) {
+body:has(dialog[open], .top[data-menu]) {
   overflow: hidden;
 }
 h1,
@@ -82,8 +98,7 @@ fieldset {
 h1,
 h2,
 h3,
-.h3,
-.brand {
+.h3 {
   font-family: Manrope, DM, sans-serif;
   font-weight: 700;
   line-height: 1.16;
@@ -166,7 +181,7 @@ main:focus {
 }
 ::selection {
   background: var(--t);
-  color: #fff;
+  color: var(--tinta);
 }
 .sr {
   position: absolute;
@@ -198,12 +213,14 @@ main:focus {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
+  /* Lo que cruza de lado a lado no corre la página */
+  overflow-x: clip;
 }
 main.wrap {
   display: flex;
   flex-direction: column;
   flex: 1 0 auto;
-  padding: 20px 0 64px;
+  padding: calc(var(--cae) + 44px) 0 64px;
 }
 main.wrap > .banner:only-child {
   flex: 1;
@@ -273,36 +290,38 @@ main.wrap > .banner:only-child {
   text-decoration: none;
   white-space: nowrap;
 }
-.btn:hover:not(:disabled) {
-  border-color: var(--field);
+/* Al pasar el mouse crece un poco y al pulsarlo se hunde, sin cambiar de color */
+@media (hover: hover) {
+  .btn:hover:not(:disabled, [aria-expanded="true"]) {
+    scale: 1.045;
+  }
+  .btn.big:hover:not(:disabled) {
+    scale: 1.02;
+  }
+}
+.btn:active:not(:disabled, [aria-expanded="true"]) {
+  scale: 0.97;
 }
 .btn.main {
   border-color: transparent;
   background: var(--t);
   color: #fff;
+  font-weight: 700;
+  text-shadow: var(--realce);
 }
-.btn.main:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--t) 84%, #000);
+.btn.main > svg {
+  filter: drop-shadow(var(--realce));
 }
+/* Sobre un color el principal es blanco y el otro transparente. En los verdes se dan vuelta, ver .pantalla */
 .btn.white {
   border-color: transparent;
-  background: #fff;
-  color: #10131a;
-}
-.btn.white:hover:not(:disabled) {
-  background: #e8ecf5;
+  background: var(--boton, #fff);
+  color: var(--letra, #10120f);
 }
 .btn.ghost {
-  border-color: #ffffff80;
-  background: #ffffff14;
-  color: #fff;
-}
-.btn.ghost:hover:not(:disabled) {
-  border-color: #fff;
-  background: #ffffff2b;
-}
-.banner .btn.ghost {
-  background: #0000001f;
+  border-color: color-mix(in srgb, var(--sobre, #fff) 50%, transparent);
+  background: color-mix(in srgb, var(--sobre, #fff) 8%, transparent);
+  color: var(--sobre, #fff);
 }
 .btn.danger {
   color: var(--bad);
@@ -341,8 +360,7 @@ main.wrap > .banner:only-child {
   width: 16px;
   height: 16px;
 }
-.icon,
-.round {
+.icon {
   position: relative;
   display: inline-grid;
   place-items: center;
@@ -352,15 +370,7 @@ main.wrap > .banner:only-child {
   border-radius: 12px;
 }
 .icon:hover:not(:disabled) {
-  background: var(--soft);
-}
-.round {
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--card);
-}
-.round:hover:not(:disabled) {
-  border-color: var(--field);
+  color: var(--tx);
 }
 .field {
   display: grid;
@@ -395,9 +405,25 @@ select {
 textarea {
   resize: vertical;
 }
+/* El campo elegido pinta su propio borde, sin otra línea alrededor */
+:is(
+  input:not([type="checkbox"], [type="radio"]),
+  select,
+  textarea
+):focus-visible {
+  border-color: var(--tx);
+  /* No se ve, salvo donde el sistema impone sus colores */
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 1px var(--tx);
+}
 ::placeholder {
   color: var(--sub);
   opacity: 1;
+}
+/* Edge agrega su propio ojo al lado del nuestro */
+::-ms-reveal {
+  display: none;
 }
 input[type="checkbox"],
 input[type="radio"] {
@@ -441,7 +467,7 @@ input[type="radio"] {
 .segments button[aria-pressed="true"] {
   background: var(--card);
   color: var(--tx);
-  box-shadow: 0 1px 4px #10131a24;
+  box-shadow: 0 1px 4px #10120f24;
 }
 .segments button:focus-visible {
   outline-offset: -3px;
@@ -503,8 +529,7 @@ input[type="radio"] {
   background: var(--bad-bg);
   color: var(--bad);
 }
-.tag,
-.mark {
+.tag {
   display: inline-block;
   padding: 3px 9px;
   border-radius: 8px;
@@ -515,18 +540,15 @@ input[type="radio"] {
   line-height: 1.4;
   white-space: nowrap;
 }
-.tag.acreditada,
-.mark.ok {
+.tag.acreditada {
   background: var(--ok-bg);
   color: var(--ok);
 }
-.tag:is(.revision, .esperando),
-.mark.warn {
+.tag:is(.revision, .esperando) {
   background: var(--warn-bg);
   color: var(--warn);
 }
-.tag.rechazada,
-.mark.bad {
+.tag.rechazada {
   background: var(--bad-bg);
   color: var(--bad);
 }
@@ -589,9 +611,8 @@ input[type="radio"] {
   background: none;
 }
 .empty .insignia {
-  width: 54px;
-  height: 54px;
-  border-radius: 16px;
+  width: 48px;
+  height: 48px;
 }
 .empty p {
   color: var(--sub);
@@ -603,7 +624,7 @@ input[type="radio"] {
   display: inline-grid;
   place-items: center;
   flex: none;
-  color: #00a863;
+  color: var(--bar);
 }
 .ring svg {
   position: absolute;
@@ -749,13 +770,14 @@ td > small + .tag {
   color: #fff;
   font-size: 14px;
   font-weight: 700;
+  text-shadow: var(--realce);
 }
 .steps :is(span, small) {
   color: var(--sub);
 }
 .steps.plain li {
   padding-left: 18px;
-  border-left: 3px solid var(--t);
+  border-left: 3px solid var(--l);
 }
 .steps.plain li::before {
   display: none;
@@ -780,11 +802,7 @@ td > small + .tag {
 .ticks svg {
   width: 22px;
   height: 22px;
-  padding: 4px;
-  border-radius: 7px;
-  background: var(--t);
-  color: #fff;
-  stroke-width: 3;
+  color: var(--tx);
 }
 
 /* Ventanas */
@@ -803,14 +821,14 @@ td > small + .tag {
   width: min(760px, calc(100vw - 24px));
 }
 .modal.side {
-  width: min(390px, 100vw);
+  width: min(390px, 100%);
   height: 100dvh;
   max-height: none;
   margin: 0 0 0 auto;
   border-radius: 24px 0 0 24px;
 }
 .modal::backdrop {
-  background: #080a1099;
+  background: #00000099;
   backdrop-filter: blur(4px);
 }
 .modal-in {
@@ -827,10 +845,7 @@ td > small + .tag {
 }
 .modal-head h2 {
   font-size: 23px;
-}
-.modal-art {
-  height: 210px;
-  border-radius: 16px;
+  outline: 0;
 }
 .toast {
   position: fixed;
@@ -840,15 +855,15 @@ td > small + .tag {
   padding: 14px 22px;
   border: 0;
   border-radius: 14px;
-  background: #10131a;
+  background: #10120f;
   color: #fff;
   font-weight: 600;
   box-shadow: 0 18px 40px -14px #0000008c;
   transform: translateX(-50%);
 }
 [data-theme="dark"] .toast {
-  background: #eef1f6;
-  color: #10131a;
+  background: #f2f4f0;
+  color: #10120f;
 }
 .toast[data-bad] {
   background: #b3201b;
@@ -862,131 +877,179 @@ td > small + .tag {
   min-height: 100dvh;
 }
 
-/* Cabecera */
+/* Logo: todo sale del alto del aro */
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
-  font-size: 20px;
-  letter-spacing: -0.04em;
-  white-space: nowrap;
+  gap: 0.14em;
+  color: var(--text);
+  font-size: 56px;
 }
-.brand svg {
-  width: 36px;
-  height: 36px;
+.brand > span {
+  display: grid;
 }
-.brand > span > span {
-  color: var(--tx);
+.brand .signo {
+  width: 1em;
+  height: 1em;
+}
+[data-theme="dark"] .brand .signo {
+  filter: drop-shadow(0 0 0.06em #5fe00f73);
+}
+.brand :is(.nombre, .lema) {
+  width: 2.97em;
+  height: auto;
 }
 .home {
   display: flex;
   border-radius: 10px;
   text-decoration: none;
 }
+
+/* Cabecera: una franja que baja en dos rampas cortas, una en cada punta del logo, con un filo por debajo */
 .top {
+  --logo: 68px;
+  /* Desde el centro: hasta dónde llega lo parejo, que es el logo con aire a los lados, y dónde arranca la rampa */
+  --llano: calc(var(--logo) * 2.055 + 54px);
+  --tab: calc(var(--llano) + var(--cae) * 1.3);
   position: sticky;
   top: 0;
   z-index: 20;
-  border-bottom: 1px solid var(--line);
+  height: var(--head);
+}
+/* Al bajar se esconde con lo que cuelga, salvo que tenga algo abierto o se use con el teclado */
+.top[data-oculta]:not(:has([aria-expanded="true"], :focus-visible)) {
+  translate: 0 calc(-100% - var(--cae) - 4px);
+}
+.top::after,
+.filo {
+  /* El grosor del filo. En la rampa se corre un tercio al costado y así se ve parejo */
+  --g: 0px;
+  --y: var(--head);
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: calc(var(--y) + var(--cae));
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% var(--y),
+    calc(50% + var(--tab) + var(--g) / 3) var(--y),
+    calc(50% + var(--llano) + var(--g) / 3) 100%,
+    calc(50% - var(--llano) - var(--g) / 3) 100%,
+    calc(50% - var(--tab) - var(--g) / 3) var(--y),
+    0 var(--y)
+  );
+}
+.top::after {
   background: var(--bg);
 }
+/* Empieza apenas por encima de donde acaba la franja, que lo tapa */
+.filo {
+  --g: 3px;
+  --y: 5px;
+  top: calc(var(--head) - 2px);
+}
+/* Los dos verdes del logo de punta a punta. Se repiten por tramos y sobra uno, así corren sin cortarse */
+.filo::before {
+  --tramo: max(58vw, 340px);
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% + var(--tramo));
+  background: linear-gradient(
+      90deg,
+      var(--nova) 6%,
+      var(--nova-2) 44% 56%,
+      var(--nova) 94%
+    )
+    0 / var(--tramo);
+}
+/* La fila mide lo que la franja: el logo cuelga sin correr de su centro a lo demás */
 .nav {
+  display: grid;
+  grid-template: var(--head) / minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  position: relative;
+  z-index: 1;
+}
+.nav > div {
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: var(--head);
+  gap: 2px;
+}
+.nav > div:last-child {
+  justify-content: end;
+}
+.top .home {
+  align-items: center;
+  align-self: start;
+  height: calc(var(--head) + var(--cae));
+}
+.top .brand {
+  font-size: var(--logo);
 }
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: 2px;
-  margin-left: clamp(8px, 2vw, 30px);
+  gap: 4px;
+  /* Un poco hacia el logo, lo que deje el ancho */
+  margin-left: clamp(0px, 8.3vw - 88px, 40px);
 }
+/* Cada opción es una cápsula: gris al pasar y llena en la página actual */
 .desktop-nav > a,
 .desktop-nav > .drop > button {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   min-height: 40px;
-  padding: 0 13px;
-  border-radius: 12px;
+  padding: 0 clamp(13px, 1.2vw, 18px);
+  border-radius: 20px;
+  color: var(--sub);
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
 }
 .desktop-nav > a:hover,
-.desktop-nav > .drop > button:hover,
-.desktop-nav > .drop > button[aria-expanded="true"] {
-  background: var(--soft);
+.desktop-nav > .drop > button:is(:hover, [aria-expanded="true"]) {
+  background: color-mix(in srgb, var(--text) 11%, transparent);
+  color: var(--text);
 }
-.desktop-nav > [aria-current] {
-  color: var(--tx);
+.desktop-nav > a[aria-current] {
+  background: var(--text);
+  color: var(--bg);
 }
 .desktop-nav > .drop > button svg {
   width: 16px;
   height: 16px;
 }
-.search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
-  height: 44px;
-  margin: 0 8px 0 clamp(8px, 1.6vw, 24px);
-  padding: 0 9px 0 15px;
-  border-radius: 13px;
-  background: var(--soft);
-  color: var(--sub);
-  text-align: left;
-}
-.search:hover {
-  box-shadow: inset 0 0 0 1px var(--field);
-}
-.search span {
-  flex: 1;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-/* El atajo es solo una pista a la vista, el lector lo toma de aria-keyshortcuts */
-kbd::before {
-  content: "Ctrl K";
-}
-kbd {
-  padding: 3px 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--card);
-  font: inherit;
-  font-size: 12.5px;
-  white-space: nowrap;
-}
+/* Su texto termina donde termina el contenido de la página */
 .currency {
-  min-width: 48px;
+  min-width: 46px;
   min-height: 40px;
+  margin: 0 -9px 0 4px;
   border-radius: 12px;
   font-size: 14px;
   font-weight: 600;
 }
 .currency:hover {
-  background: var(--soft);
+  color: var(--tx);
 }
 .balance {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 40px;
-  margin-right: 4px;
-  padding: 0 13px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--b) 13%, var(--card));
+  margin-inline: 8px 10px;
   color: var(--tx);
   text-decoration: none;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.balance:hover {
-  background: color-mix(in srgb, var(--b) 22%, var(--card));
+.balance:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .balance b {
   font-weight: 700;
@@ -1053,6 +1116,7 @@ kbd {
   );
   color: #fff;
   font-weight: 700;
+  text-shadow: var(--realce);
 }
 .drop {
   position: relative;
@@ -1075,8 +1139,7 @@ kbd {
   left: auto;
   right: 0;
 }
-.floating :is(a, button),
-.menu-list :is(a, button) {
+.floating :is(a, button) {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1088,17 +1151,13 @@ kbd {
   text-align: left;
   text-decoration: none;
 }
-:is(.floating, .menu-list) :is(a, button):hover,
-:is(.floating, .menu-list) [aria-current] {
+.floating :is(a, button):hover,
+.floating [aria-current] {
   background: var(--soft);
 }
-:is(.floating, .menu-list) .insignia {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-}
-:is(.floating, .menu-list) :is(a, button) > svg {
-  margin-inline: 7px;
+.floating :is(a, button) > svg {
+  width: 24px;
+  height: 24px;
 }
 .identity {
   display: flex;
@@ -1115,163 +1174,403 @@ kbd {
 .identity strong {
   white-space: nowrap;
 }
-.menu-list {
-  display: grid;
-  gap: 2px;
-}
-.menu-list :is(a, button) {
-  min-height: 52px;
-  font-size: 16px;
-}
-.menu-list .insignia {
-  width: 36px;
-  height: 36px;
-}
-.mobile-only,
+.menu-only,
+.menu-total,
 .mobile-nav {
   display: none;
 }
 
-/* Pie */
-.foot {
-  border-top: 1px solid var(--line);
-  background: var(--soft);
+/*
+ * Menú a pantalla completa: baja desde arriba sobre la página desenfocada, los enlaces entran uno
+ * tras otro y el lima subraya el elegido. El logo y el botón siguen a la vista
+ */
+:root {
+  --baja: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.foot-in {
-  display: grid;
-  grid-template-columns: 1.7fr 1fr 1fr 1fr;
-  gap: 32px 40px;
-  padding: 52px 0 40px;
+.menu-total {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  flex-direction: column;
+  height: 100dvh;
+  padding: calc(var(--head) + 8px) 0 calc(18px + env(safe-area-inset-bottom));
+  /* Se cierra hacia abajo, donde van los íconos */
+  background: linear-gradient(
+    color-mix(in srgb, var(--bg) 80%, transparent) 66%,
+    color-mix(in srgb, var(--bg) 97%, transparent) 88%
+  );
+  backdrop-filter: blur(24px) saturate(120%);
+  visibility: hidden;
 }
-.foot-in > div {
-  display: grid;
-  justify-items: start;
-  align-content: start;
-  gap: 12px;
+.top[data-menu] {
+  z-index: 30;
 }
-.foot p {
-  color: var(--sub);
+.top[data-menu] .menu-total {
+  visibility: visible;
 }
-.foot-in button {
+.top[data-menu]::after,
+.top[data-menu] > .filo {
+  opacity: 0;
+}
+.top[data-menu] .nav > div > :not(.menu-boton),
+.top[data-menu] ~ .mobile-nav {
+  opacity: 0;
+  visibility: hidden;
+}
+.menu-lista {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  /* Al centro si entra y desde arriba si hay que correrla */
+  justify-content: safe center;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.menu-lista > * {
+  position: relative;
+  display: flex;
+  flex: 0 1 68px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+}
+.menu-lista > ::after {
+  content: "";
+  position: absolute;
+  bottom: 7px;
+  left: calc(50% - 60px);
+  width: 120px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--b);
+  scale: 0 1;
+  transform-origin: 100%;
+}
+.menu-lista > :is(:hover, :active, :focus-visible, [aria-current])::after {
+  scale: 1;
+  transform-origin: 0;
+}
+.menu-lista > :focus-visible {
+  outline-offset: -4px;
+}
+.menu-lista i {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 12px;
+  background: #dc1230;
+  color: #fff;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 24px;
+  letter-spacing: 0;
+}
+.menu-pie {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px 0;
+}
+.menu-pie .icon {
+  width: 48px;
+  height: 48px;
+  font-weight: 700;
+}
+.menu-pie .menu-moneda {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
-  font-weight: 600;
+  width: auto;
+  padding: 0 8px;
+}
+.menu-pie .icon:last-child {
+  margin-left: auto;
+}
+.menu-pie svg {
+  width: 27px;
+  height: 27px;
+}
+.menu-pie .astro {
+  width: 32px;
+  height: 32px;
+}
+/* Las tres líneas giran hasta ser la equis */
+.menu-boton:hover:not(:disabled) {
+  color: inherit;
+}
+.menu-boton > svg {
+  grid-area: 1 / 1;
+}
+.menu-boton[aria-expanded="false"] > svg + svg,
+.menu-boton[aria-expanded="true"] > svg:first-child {
+  opacity: 0;
+}
+.menu-boton[aria-expanded="false"] > svg + svg {
+  rotate: -45deg;
+}
+.menu-boton[aria-expanded="true"] > svg:first-child {
+  rotate: 45deg;
+}
+.nav .menu-boton > i {
+  display: none;
+}
+/* Muestra a cuál se cambia, igual que el botón de la barra */
+.astro-disco {
+  fill: currentColor;
+  transform-origin: 12px 12px;
+}
+.astro-rayos {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+  scale: 0.6;
+  transform-origin: 12px 12px;
+}
+[data-theme="dark"] .astro-disco {
+  scale: 0.52;
+}
+[data-theme="dark"] .astro-sombra {
+  translate: 12px -12px;
+}
+[data-theme="dark"] .astro-rayos {
+  opacity: 1;
+  scale: 1;
+}
+
+/* Pie */
+.foot {
+  --nova: #5fe00f;
+  --nova-2: #a5f52f;
+  --cae: 24px;
+  --llano: 46px;
+  --tab: calc(var(--llano) + var(--cae) * 1.3);
+  position: relative;
+  isolation: isolate;
+  margin-top: calc(var(--cae) + 8px);
+  color: #fff;
+}
+.foot::after,
+.foot > .filo {
+  /* Lo mismo que en la barra, dado vuelta */
+  --g: 0px;
+  content: "";
+  position: absolute;
+  inset: calc(0px - var(--cae) - var(--g)) 0 0;
+  z-index: -1;
+  height: auto;
+  clip-path: polygon(
+    0 var(--cae),
+    calc(50% - var(--tab) - var(--g) / 3) var(--cae),
+    calc(50% - var(--llano) - var(--g) / 3) 0,
+    calc(50% + var(--llano) + var(--g) / 3) 0,
+    calc(50% + var(--tab) + var(--g) / 3) var(--cae),
+    100% var(--cae),
+    100% 100%,
+    0 100%
+  );
+}
+.foot::after {
+  background: #0a0c0a;
+}
+.foot > .filo {
+  --g: 3px;
+  bottom: auto;
+  height: calc(var(--cae) + 5px);
+}
+.foot > .icon {
+  position: absolute;
+  top: -19px;
+  left: 50%;
+  color: var(--nova-2);
+  translate: -50%;
+}
+.foot > .icon svg {
+  width: 26px;
+  height: 26px;
+}
+.foot > .icon:hover {
+  background: none;
+  color: #fff;
+}
+.foot-in {
+  display: grid;
+  grid-template-columns: 1.9fr 1.1fr 1fr 1fr;
+  gap: 40px;
+  padding: 76px 0 60px;
+}
+.foot-in p {
+  margin-bottom: 24px;
+  font:
+    800 clamp(34px, 3.9vw, 54px) / 1 Montserrat,
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.foot-in .btn {
+  width: auto;
+}
+.foot-in .btn:not(.main) {
+  border-color: #ffffff3d;
+  background: none;
+  color: #fff;
 }
 .foot nav {
   display: grid;
   justify-items: start;
   align-content: start;
-  gap: 2px;
-}
-.foot nav b {
-  margin-bottom: 6px;
-  font-weight: 600;
+  gap: 4px;
 }
 .foot :is(nav, .foot-end) a {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
-  color: var(--sub);
+  min-height: 38px;
+  color: #c3c8c1;
+  font-size: 17px;
+  font-weight: 500;
   text-decoration: none;
 }
-.foot :is(nav, .foot-end) a:hover {
-  color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.foot nav:first-of-type a {
+  color: #fff;
+  font:
+    800 23px / 1.2 Montserrat,
+    sans-serif;
+  letter-spacing: -0.035em;
 }
+.foot :is(nav, .foot-end) a:hover {
+  color: var(--nova-2);
+}
+/* El nombre de la tienda de lado a lado */
 .foot-end {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 24px;
-  padding: 18px 0 26px;
-  border-top: 1px solid var(--line);
-  color: var(--sub);
+  gap: 4px 16px;
+  padding-bottom: 22px;
+  color: #8b918a;
 }
-.foot-end > span {
-  margin-right: auto;
+.foot-end > .nombre {
+  width: 100%;
+  margin-bottom: 20px;
+  color: #fff;
+}
+.foot-end a {
+  margin-left: auto;
 }
 .foot-end i {
-  margin-left: 12px;
   padding: 3px 9px;
   border-radius: 8px;
-  background: var(--warn-bg);
-  color: var(--warn);
+  background: #ffffff1a;
+  color: #fff;
   font-size: 13px;
   font-style: normal;
   font-weight: 600;
 }
+@media (max-width: 1260px) {
+  /* La pregunta y sus botones en un renglón, los enlaces debajo */
+  .foot-in {
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 36px 24px;
+  }
+  .foot-in > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    grid-column: 1 / -1;
+  }
+  .foot-in p {
+    margin: 0;
+  }
+}
 
-@media (max-width: 1280px) {
-  .search kbd,
+@media (max-width: 1500px) {
   .account > span:last-of-type {
+    display: none;
+  }
+}
+/* Comunidad va en la barra o dentro de Más, según lo que deje el logo */
+@media (min-width: 1341px) {
+  .desktop-nav .justa {
+    display: none;
+  }
+}
+@media (max-width: 1340px) {
+  .desktop-nav > a[href="/comunidad"] {
+    display: none;
+  }
+}
+@media (max-width: 1260px) {
+  .balance {
     display: none;
   }
 }
 @media (max-width: 1080px) {
   .desktop-nav,
-  .wide-only {
+  .wide-only,
+  .currency {
     display: none;
   }
-  .mobile-only {
+  .menu-only {
     display: inline-grid;
   }
-  .home {
-    margin-left: 4px;
+  .menu-total {
+    display: flex;
+  }
+}
+@media (max-width: 940px) {
+  .top {
+    --logo: clamp(50px, 7vw, 58px);
+    --llano: calc(var(--logo) * 2.055 + 36px);
   }
 }
 @media (max-width: 760px) {
   :root {
     --head: 64px;
+    --cae: 0px;
   }
   .wrap {
     width: min(100% - 32px, 1344px);
   }
   main.wrap {
-    padding: 14px 0 48px;
+    padding: 26px 0 48px;
   }
-  .brand {
-    gap: 9px;
-    font-size: 17px;
+  /* El logo a la izquierda y al otro lado el tema, el carrito y el menú; la cuenta va en la barra de abajo */
+  .top {
+    --logo: clamp(34px, (100vw - 166px) / 4.12, 50px);
   }
-  .brand svg {
-    width: 32px;
-    height: 32px;
-  }
-  .nav {
-    gap: 2px;
-  }
-  .search {
-    flex: none;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    margin: 0 0 0 auto;
-    padding: 0;
-    background: none;
-    color: var(--text);
-  }
-  .search svg {
-    width: 21px;
-    height: 21px;
-  }
-  .search span,
-  .currency,
-  .balance,
-  .nav > .drop,
-  .signin span {
+  .top .tablet-up,
+  .nav > div:first-child,
+  .nav > div > .drop,
+  .nav .signin {
     display: none;
   }
-  .signin {
-    width: 40px;
-    min-height: 40px;
-    padding: 0;
+  .phone {
+    display: inline-grid;
+  }
+  .nav {
+    grid-template-columns: auto 1fr;
+    gap: 0;
+  }
+  .nav > div {
+    margin-right: -9px;
+  }
+  .nav .icon svg {
+    width: 23px;
+    height: 23px;
+  }
+  .nav .menu-boton[aria-expanded="false"] > i {
+    display: block;
   }
   .banner {
     min-height: 144px;
@@ -1290,28 +1589,38 @@ kbd {
   }
   .foot-in {
     grid-template-columns: 1fr 1fr;
-    padding: 36px 0 28px;
+    gap: 30px 20px;
+    padding: 58px 0 38px;
   }
-  .foot-in > div {
+  .foot-in nav:first-of-type {
     grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 20px;
+  }
+  .foot nav:first-of-type a {
+    font-size: clamp(18px, 5.9vw, 23px);
+  }
+  .foot-in .row {
+    flex: 1 0 100%;
+  }
+  .foot-in .btn {
+    flex: 1 0 auto;
+    padding: 0 14px;
   }
   .foot-end {
     padding-bottom: calc(88px + env(safe-area-inset-bottom));
-  }
-  .foot-end > span {
-    flex-basis: 100%;
   }
   .mobile-nav {
     position: fixed;
     inset: auto 0 0;
     z-index: 20;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
     background: var(--bg);
   }
-  .mobile-nav a {
+  .mobile-nav :is(a, button) {
     display: grid;
     justify-items: center;
     align-content: center;
@@ -1328,18 +1637,15 @@ kbd {
     height: 22px;
   }
   .mobile-nav [aria-current] {
+    color: var(--text);
+  }
+  .mobile-nav [aria-current] svg {
     color: var(--tx);
   }
   .toast {
     bottom: calc(84px + env(safe-area-inset-bottom));
   }
 }
-@media (max-width: 370px) {
-  .top .brand > span {
-    display: none;
-  }
-}
-
 /* En el celular cada fila es una ficha: nada queda escondido a la derecha */
 @media (max-width: 640px) {
   .table-wrap.box {
@@ -1402,19 +1708,82 @@ kbd {
     padding: 0 11px;
   }
 }
+@media (max-width: 1080px) and (prefers-reduced-motion: no-preference) {
+  .top[data-menu] {
+    transition-delay: 0s;
+  }
+  .top::after,
+  .filo,
+  .nav > div > *,
+  .mobile-nav {
+    transition:
+      opacity var(--baja),
+      visibility var(--baja);
+  }
+  .menu-total {
+    transform: translateY(-100%);
+    transition:
+      transform var(--baja),
+      visibility var(--baja);
+  }
+  .top[data-menu] .menu-total {
+    transform: none;
+  }
+  .menu-lista > * {
+    opacity: 0;
+    transform: translateY(-32px);
+    transition:
+      opacity 0.3s,
+      transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .top[data-menu] .menu-lista > * {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(0.16s + var(--i) * 0.045s);
+  }
+  .menu-lista > ::after {
+    transition: scale var(--baja);
+  }
+  .menu-boton > svg {
+    transition:
+      opacity 0.3s,
+      rotate 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .astro > *,
+  .astro-sombra {
+    transition:
+      scale 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+      translate 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.3s;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
+  /* Al cerrar el menú sigue por encima hasta que termina de subir */
+  .top {
+    transition:
+      z-index 0s 0.4s,
+      translate 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .filo::before {
+    animation: recorre 1s linear infinite;
+  }
+  @keyframes recorre {
+    from {
+      translate: calc(var(--tramo) * -1);
+    }
+  }
   .btn,
   .icon,
-  .round,
-  .search,
+  .desktop-nav > a,
+  .desktop-nav > .drop > button,
   .segments button,
-  .card,
-  .tile img {
+  .foto {
     transition:
       background 0.18s,
       border-color 0.18s,
       color 0.18s,
       box-shadow 0.25s,
+      scale 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
       transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .hero-copy > div {
@@ -1425,6 +1794,13 @@ kbd {
   }
   .modal[open] {
     animation: entrar 0.22s ease-out;
+  }
+  /* La de la promoción deja ver la tienda un momento */
+  .entrada[open] {
+    animation: entrar 0.55s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .entrada::backdrop {
+    animation: entrar 0.4s 0.4s backwards;
   }
   .floating {
     animation: entrar 0.16s ease-out;
