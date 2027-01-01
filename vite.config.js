@@ -56,13 +56,6 @@ function muestra() {
         { tag: "script", attrs: { type: "module", src: "/muestra/red.mjs" } },
       ],
     },
-    generateBundle() {
-      this.emitFile({
-        type: "asset",
-        fileName: "vercel.json",
-        source: readFileSync(en("vercel.json")),
-      });
-    },
   };
 }
 
