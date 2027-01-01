@@ -5,7 +5,7 @@ import { Artwork } from "../ui/marca";
 import { Cifra } from "../ui/barras";
 import { Campo, Enlace, Modal, Segmentos, Vacio, Tabla } from "../ui/piezas";
 import { Encabezado, descargar, usePanel } from "./base";
-import { Message } from "../ui/iconos";
+import { WhatsApp } from "../ui/iconos";
 import { Download, Ready, Undo } from "./iconos";
 
 export function Entregas() {
@@ -50,7 +50,7 @@ export function Entregas() {
                       a.name,
                   )}
                 >
-                  <Message />
+                  <WhatsApp />
                 </Enlace>
               )}
               {a.state === "preparando" && (
@@ -182,7 +182,7 @@ export function Soporte() {
                       t.subject,
                   )}
                 >
-                  <Message />
+                  <WhatsApp />
                   WhatsApp
                 </Enlace>
               )}

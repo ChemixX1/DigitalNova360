@@ -1,7 +1,7 @@
 import { either, fields, longDate, useShop, whatsapp } from "../lib/tienda";
 import { Fondo, pantalla } from "../ui/fondo";
 import { Campo, Enlace, PideCuenta, Titulo } from "../ui/piezas";
-import { Message, Plus } from "../ui/iconos";
+import { Plus, WhatsApp } from "../ui/iconos";
 
 export function Soporte() {
   const { data, save, busy } = useShop();
@@ -11,7 +11,7 @@ export function Soporte() {
       className="btn ghost"
       href={whatsapp(config.whatsapp, "Hola, necesito ayuda con mi cuenta")}
     >
-      <Message />
+      <WhatsApp />
       WhatsApp
     </Enlace>
   );
@@ -190,7 +190,7 @@ export function Ayuda() {
             className="btn ghost"
             href={whatsapp(data.config.whatsapp, "Hola, tengo una consulta")}
           >
-            <Message />
+            <WhatsApp />
             WhatsApp
           </Enlace>
         </aside>
@@ -317,7 +317,8 @@ export function Legal({ kind }: { kind: "terminos" | "privacidad" }) {
                   Creative Commons Atribución 4.0
                 </Enlace>
                 , y de{" "}
-                <Enlace href="https://phosphoricons.com">Phosphor</Enlace>, con
+                <Enlace href="https://phosphoricons.com">Phosphor</Enlace> y{" "}
+                <Enlace href="https://hugeicons.com">Hugeicons</Enlace>, con
                 licencia MIT
               </p>
               <p>

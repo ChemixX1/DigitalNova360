@@ -8,6 +8,7 @@ import {
 } from "react";
 import { quieto } from "../lib/movimiento";
 import {
+  adUrl,
   belongsTo,
   categoryName,
   departmentOf,
@@ -43,6 +44,7 @@ import {
 } from "../ui/iconos";
 
 function Portada({ ads }: { ads: Ad[] }) {
+  const { user } = useShop().data;
   const [index, setIndex] = useState(0);
   const start = useRef<number | null>(null);
   const at = index % ads.length;
@@ -68,7 +70,7 @@ function Portada({ ads }: { ads: Ad[] }) {
           </h1>
           <p>{ad.copy}</p>
           <div className="row">
-            <Enlace className="btn white" href={ad.href}>
+            <Enlace className="btn white" href={adUrl(ad, user)}>
               {ad.cta}
             </Enlace>
             <Enlace className="btn ghost" href="/ayuda">
@@ -112,12 +114,13 @@ function Portada({ ads }: { ads: Ad[] }) {
 }
 
 function Franjas({ ads }: { ads: Ad[] }) {
+  const { user } = useShop().data;
   return (
     <div className="two">
       {ads.map((a) => (
         <Enlace
           key={a.id}
-          href={a.href}
+          href={adUrl(a, user)}
           className={"promo anuncio t-" + cartelDe(a).tono}
           data-de={fotoDe(a)}
         >
@@ -321,7 +324,7 @@ export function Inicio() {
           {front.length ? (
             <Portada ads={front} />
           ) : (
-            <h1 className="sr">Digital Nova360</h1>
+            <h1 className="sr">Digital Nova 360</h1>
           )}
           <nav className="tiles" aria-label="Secciones">
             {departments.map(({ name }) => {

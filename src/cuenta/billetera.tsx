@@ -17,6 +17,7 @@ import {
   Segmentos,
   Titulo,
 } from "../ui/piezas";
+import { WhatsApp } from "../ui/iconos";
 
 const kinds: Record<string, string> = {
   recarga: "Recarga",
@@ -211,6 +212,7 @@ export function Billetera() {
                       "Hola, quiero recargar mi billetera",
                     )}
                   >
+                    <WhatsApp />
                     Escribir por WhatsApp
                   </Enlace>
                 </>

@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import {
+  adUrl,
   categoryName,
   doorUrl,
   findItems,
@@ -21,19 +22,17 @@ import {
   write,
 } from "../lib/tienda";
 import type { Popup } from "../lib/tienda";
-import { quieto } from "../lib/movimiento";
 import { Anticipo, Cartel, Titular, cartelDe, fotoDe } from "./carteles";
-import { Nombre } from "./emblema";
 import { Artwork, Brand } from "./marca";
 import { Avatar, Desplegable, Enlace, Modal, Vacio } from "./piezas";
 import {
   ArrowRight,
-  ArrowUp,
   Bag,
   BagFull,
   Bell,
   ChevronDown,
   CircleUser,
+  CircleUserFull,
   Grupo,
   Headphones,
   Heart,
@@ -43,13 +42,13 @@ import {
   Menu,
   Monedas,
   Moon,
+  Resell,
+  ResellFull,
   Search,
   ShoppingCart,
   Store,
   StoreFull,
   Sun,
-  User,
-  UserFull,
   Users,
   Wallet,
   WalletFull,
@@ -158,10 +157,9 @@ function Astro() {
   );
 }
 
-/**
- * El menú baja sobre toda la pantalla, por detrás del logo y de su botón.
- * En el celular no repite lo que ya está en la barra de abajo
- */
+/** Lo que ya está en la barra de abajo, que en el celular el menú no repite */
+const abajo = ["/mis-compras", "/billetera", "/revendedores", "/gestor"];
+/** El menú baja sobre toda la pantalla, por detrás del logo y de su botón */
 function MenuTotal({
   id,
   shown,
@@ -191,11 +189,7 @@ function MenuTotal({
             key={href}
             href={href}
             aria-current={here(href)}
-            className={
-              href === "/mis-compras" || href === "/billetera"
-                ? "tablet-up"
-                : undefined
-            }
+            className={abajo.includes(href) ? "tablet-up" : undefined}
             style={paso(i)}
             onClick={close}
           >
@@ -335,14 +329,14 @@ export function Cabecera({ door }: { door?: boolean }) {
         <Enlace
           href="/"
           className="home"
-          aria-label="Digital Nova360, ir a la tienda"
+          aria-label="Digital Nova 360, ir a la tienda"
           onClick={() => setMenu(false)}
         >
           <Brand lema={false} />
         </Enlace>
         <div>
-          <Busca className="wide-only" />
-          <Tema className="wide-only phone" />
+          <Busca className="wide-only phone" />
+          <Tema className="wide-only" />
           {data.user && (
             <button
               className="icon tablet-up"
@@ -448,97 +442,109 @@ export function Cabecera({ door }: { door?: boolean }) {
 
 /** Sin una cuenta abierta el perfil lleva de frente a ingresar, y al entrar se llega a él */
 export function BarraMovil() {
-  const { data, open } = useShop();
+  const { user } = useShop().data;
   const here = useHere();
-  const [tienda, compras, billetera, perfil] = (
+  const links = [
+    ["/", "Tienda", Store, StoreFull],
+    ["/mis-compras", "Compras", Bag, BagFull],
     [
-      ["/", "Tienda", Store, StoreFull],
-      ["/mis-compras", "Compras", Bag, BagFull],
-      ["/billetera", "Billetera", Wallet, WalletFull],
-      ["/perfil", "Perfil", User, UserFull],
-    ] as const
-  ).map(([href, name, Line, Full]) => (
-    <Enlace
-      key={href}
-      href={href === "/perfil" && !data.user ? doorUrl("ingresar", href) : href}
-      aria-current={here(href)}
-    >
-      {here(href) ? <Full /> : <Line />}
-      {name}
-    </Enlace>
-  ));
+      user?.active ? "/gestor" : "/revendedores",
+      "Revender",
+      Resell,
+      ResellFull,
+    ],
+    ["/billetera", "Billetera", Wallet, WalletFull],
+    ["/perfil", "Perfil", CircleUser, CircleUserFull],
+  ] as const;
   return (
     <nav className="mobile-nav" aria-label="Menú inferior">
-      {tienda}
-      {compras}
-      <button aria-label="Buscar productos" onClick={() => open("buscar")}>
-        <Search />
-        Buscar
-      </button>
-      {billetera}
-      {perfil}
+      {links.map(([href, name, Line, Full]) => (
+        <Enlace
+          key={href}
+          href={href === "/perfil" && !user ? doorUrl("ingresar", href) : href}
+          aria-current={here(href)}
+        >
+          {here(href) ? <Full /> : <Line />}
+          {name}
+        </Enlace>
+      ))}
     </nav>
   );
 }
 
-/** Cierra la página como la abre la barra: el mismo filo, que aquí sube hacia el botón de volver arriba */
+const indice: [string, [string, string][]][] = [
+  [
+    "Explorar",
+    [
+      ["/", "Tienda"],
+      ["/revendedores", "Revendedores"],
+      ["/comunidad", "Comunidad"],
+      ["/foro", "Foro"],
+    ],
+  ],
+  [
+    "Mi espacio",
+    [
+      ["/mis-compras", "Mis compras"],
+      ["/billetera", "Billetera"],
+      ["/favoritos", "Favoritos"],
+      ["/perfil", "Mi cuenta"],
+    ],
+  ],
+  [
+    "Ayuda",
+    [
+      ["/ayuda", "Centro de ayuda"],
+      ["/soporte", "Soporte"],
+      ["/terminos", "Términos"],
+      ["/privacidad", "Privacidad"],
+    ],
+  ],
+];
+/** Cierra la página con el mismo filo de la barra, aquí recto de lado a lado */
 export function Pie() {
   const { data } = useShop();
   return (
     <footer className="foot">
       <i className="filo" />
-      <button
-        className="icon"
-        aria-label="Volver arriba"
-        onClick={() =>
-          scrollTo({ top: 0, behavior: quieto() ? "instant" : "smooth" })
-        }
-      >
-        <ArrowUp />
-      </button>
       <div className="wrap foot-in">
-        <div>
-          <p>¿Te ayudamos?</p>
-          <div className="row">
-            <Enlace
-              className="btn main big"
-              href={whatsapp(data.config.whatsapp, hello)}
-            >
-              <WhatsApp />
-              WhatsApp
+        <Enlace
+          href="/"
+          className="home"
+          aria-label="Digital Nova 360, ir al inicio"
+        >
+          <Brand lema={false} />
+        </Enlace>
+        <div className="foot-chat">
+          <Enlace
+            className="btn white"
+            href={whatsapp(data.config.whatsapp, hello)}
+          >
+            <WhatsApp />
+            WhatsApp
+          </Enlace>
+          {data.config.group && (
+            <Enlace className="btn ghost" href={data.config.group}>
+              <Grupo />
+              Grupo de ofertas
             </Enlace>
-            {data.config.group && (
-              <Enlace className="btn big" href={data.config.group}>
-                <Grupo />
-                Grupo de ofertas
-              </Enlace>
-            )}
-          </div>
+          )}
         </div>
-        <nav aria-label="Explorar">
-          <Enlace href="/">Tienda</Enlace>
-          <Enlace href="/revendedores">Revendedores</Enlace>
-          <Enlace href="/comunidad">Comunidad</Enlace>
-          <Enlace href="/foro">Foro</Enlace>
-        </nav>
-        <nav aria-label="Mi espacio">
-          <Enlace href="/mis-compras">Mis compras</Enlace>
-          <Enlace href="/billetera">Billetera</Enlace>
-          <Enlace href="/favoritos">Favoritos</Enlace>
-          <Enlace href="/perfil">Mi cuenta</Enlace>
-        </nav>
-        <nav aria-label="Ayuda">
-          <Enlace href="/ayuda">Centro de ayuda</Enlace>
-          <Enlace href="/soporte">Soporte</Enlace>
-          <Enlace href="/terminos">Términos</Enlace>
-          <Enlace href="/privacidad">Privacidad</Enlace>
-        </nav>
+        {indice.map(([title, links]) => (
+          <nav key={title} aria-label={title}>
+            <b>{title}</b>
+            {links.map(([href, name]) => (
+              <Enlace key={href} href={href}>
+                {name}
+              </Enlace>
+            ))}
+          </nav>
+        ))}
       </div>
       <div className="wrap foot-end">
-        <Nombre />
-        <span>© {new Date().getFullYear()}</span>
-        {data.demo && <i>Demostración</i>}
         <Enlace href="/panel">Administración</Enlace>
+        <span>© Digital Nova 360</span>
+        {data.demo && <i>Demostración</i>}
       </div>
     </footer>
   );
@@ -714,8 +720,7 @@ function Bienvenida({ espera }: { espera: boolean }) {
         className="btn white"
         onClick={() => {
           close();
-          if (ad.href.startsWith("/")) go(ad.href);
-          else window.open(ad.href, "_blank", "noreferrer");
+          go(adUrl(ad, data.user));
         }}
       >
         {ad.cta}

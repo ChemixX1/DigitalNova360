@@ -29,7 +29,7 @@ import {
   Tabla,
 } from "../ui/piezas";
 import { Renovacion } from "../cuenta/accesos";
-import { Message, Pencil, Plus, UserPlus } from "../ui/iconos";
+import { Pencil, Plus, UserPlus, WhatsApp } from "../ui/iconos";
 
 type Tab = "resumen" | "accesos" | "clientes" | "precios";
 const reminder = (a: Access) =>
@@ -213,7 +213,7 @@ export default function Gestor() {
   const chat = (a: Access, text: string, label: string) =>
     a.clientPhone && (
       <Enlace className="btn small" href={whatsapp(a.clientPhone, text)}>
-        <Message />
+        <WhatsApp />
         {label}
       </Enlace>
     );
@@ -424,7 +424,7 @@ export default function Gestor() {
                         href={whatsapp(c.phone, "Hola " + c.name)}
                         aria-label={"Escribir a " + c.name}
                       >
-                        <Message />
+                        <WhatsApp />
                       </Enlace>
                     )}
                     <button

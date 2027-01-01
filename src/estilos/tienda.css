@@ -1044,14 +1044,16 @@
     font-size: 25px;
   }
 }
-/* En una pantalla angosta la foto queda arriba, más cerca, y se pierde hacia el texto */
+/* En una pantalla angosta la foto queda arriba, más cerca, y se pierde hacia el texto, que va al centro */
 @media (max-width: 860px) and (orientation: portrait), (max-width: 560px) {
   .modal.entrada {
     width: min(430px, calc(100vw - 24px));
   }
   .entrada > .modal-in {
+    justify-items: center;
     min-height: 0;
     padding: 0 24px 24px;
+    text-align: center;
   }
   .entrada .lienzo {
     inset: 0 0 auto;
@@ -1080,13 +1082,27 @@
   .bonos {
     width: 100%;
     margin-bottom: 18px;
+    table-layout: fixed;
+  }
+  .bonos :is(th, td) {
+    text-align: center;
+  }
+  .bonos :is(th, td):last-child {
+    width: 50%;
   }
   .bonos td {
+    position: relative;
     padding-block: 5px;
     font-size: 21px;
   }
   .bonos td:last-child {
     font-size: 29px;
+  }
+  /* La flecha justo al medio, entre lo que se recarga y lo que se recibe */
+  .bonos svg {
+    position: absolute;
+    top: calc(50% - 10px);
+    left: -10px;
   }
   .entrada .modal-in > .btn {
     width: 100%;

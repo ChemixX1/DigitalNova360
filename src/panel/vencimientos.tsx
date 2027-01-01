@@ -14,7 +14,7 @@ import { Anillo, Enlace, Segmentos, Tabla } from "../ui/piezas";
 import { renewOptions } from "../cuenta/accesos";
 import { Encabezado, takenOf, usePanel } from "./base";
 import { Extender } from "./cuentas";
-import { Message, Refresh } from "../ui/iconos";
+import { Refresh, WhatsApp } from "../ui/iconos";
 import { Undo } from "./iconos";
 
 type Range = "1" | "3" | "7" | "todos";
@@ -134,7 +134,7 @@ export function Vencimientos() {
                       `Hola ${a.member_name}, tu ${a.name} vence el ${shortDate(a.ends!)}, ¿lo renovamos?`,
                     )}
                   >
-                    <Message />
+                    <WhatsApp />
                   </Enlace>
                 )}
                 <button
@@ -201,7 +201,7 @@ export function Vencimientos() {
                       `Hola, quiero renovar mi cuenta de ${a.name}, ${a.login}`,
                     )}
                   >
-                    <Message />
+                    <WhatsApp />
                   </Enlace>
                 )}
                 <button className="btn small" onClick={() => setExtend(a)}>

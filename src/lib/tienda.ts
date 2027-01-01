@@ -147,6 +147,11 @@ export const doorOf = (url: string) =>
   /^\/(ingresar|registro)(?=\?|$)/.exec(url)?.[1] as Door | undefined;
 export const doorUrl = (door: Door, from: string) =>
   "/" + door + (from === "/" ? "" : "?volver=" + encodeURIComponent(from));
+/** Un anuncio que lleva a los datos de la cuenta pasa antes por ingresar, y de ahí sigue a su página */
+export const adUrl = (ad: Ad, user: unknown) =>
+  !user && /^\/(billetera|mis-compras|perfil)(?=[?#]|$)/.test(ad.href)
+    ? doorUrl("ingresar", ad.href)
+    : ad.href;
 /** Solo páginas de la tienda, cualquier otra dirección lleva al inicio */
 export const backFrom = (url: string) => {
   const to = new URLSearchParams(url.split("?")[1]).get("volver") ?? "";

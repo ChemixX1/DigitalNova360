@@ -32,7 +32,7 @@ import {
   toDay,
   usePanel,
 } from "./base";
-import { Message, Plus, Refresh, Trash } from "../ui/iconos";
+import { Plus, Refresh, Trash, WhatsApp } from "../ui/iconos";
 import { AlertFull, Key } from "./iconos";
 
 type Holder = { id: number; name: string; phone: string; label: string };
@@ -508,7 +508,7 @@ export function Cuentas() {
                             a.name,
                         )}
                       >
-                        <Message />
+                        <WhatsApp />
                       </Enlace>
                     )}
                   </td>
@@ -540,7 +540,7 @@ export function Cuentas() {
                     `Hola, quiero renovar mi cuenta de ${a.name}, ${a.login}`,
                   )}
                 >
-                  <Message />
+                  <WhatsApp />
                   Proveedor
                 </Enlace>
               )}
@@ -647,7 +647,7 @@ export function Cuentas() {
                       "Hola " + h.name + ", " + told.text,
                     )}
                   >
-                    <Message />
+                    <WhatsApp />
                     Avisar
                   </Enlace>
                 )}

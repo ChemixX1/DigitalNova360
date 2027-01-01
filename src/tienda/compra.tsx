@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api, doorUrl, ready, useShop, whatsapp } from "../lib/tienda";
 import type { Line, Product } from "../lib/tipos";
 import { Campo, Cantidad, Enlace } from "../ui/piezas";
-import { ShoppingCart, Tag } from "../ui/iconos";
+import { ShoppingCart, Tag, WhatsApp } from "../ui/iconos";
 
 type Quote = { subtotal: number; discount: number; total: number };
 
@@ -178,6 +178,7 @@ export function Compra({ product: p }: { product: Product }) {
             "Hola, quiero saber el precio de " + p.name,
           )}
         >
+          <WhatsApp />
           Consultar por WhatsApp
         </Enlace>
       </div>

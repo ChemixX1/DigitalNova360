@@ -52,7 +52,7 @@ const Gestor = lazy(() => import("./trabajo/gestor"));
 const Panel = lazy(() => import("./panel/panel"));
 
 const routes: Record<string, [string, () => ReactNode]> = {
-  "/": ["Tu tienda digital", () => <Inicio />],
+  "/": ["", () => <Inicio />],
   "/favoritos": ["Favoritos", () => <Favoritos />],
   "/carrito": ["Carrito", () => <Carrito />],
   "/mis-compras": ["Mis compras", () => <Accesos />],
@@ -229,7 +229,8 @@ function App() {
     routes[page]?.[0] ??
     (page.startsWith("/panel") ? "Panel" : "Página no encontrada");
   useEffect(() => {
-    document.title = title + " | Digital Nova360";
+    // En el inicio la pestaña lleva solo el nombre
+    document.title = (title && title + " | ") + "Digital Nova 360";
   }, [title]);
   // Con la cuenta abierta no hay nada que hacer en esas páginas
   const signed = !!data?.user;

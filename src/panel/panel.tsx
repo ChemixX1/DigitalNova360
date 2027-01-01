@@ -309,7 +309,7 @@ export default function Panel() {
         <Enlace
           href="/panel"
           className="home"
-          aria-label="Digital Nova360, tu mundo digital en un solo lugar, resumen del panel"
+          aria-label="Digital Nova 360, tu mundo digital en un solo lugar, resumen del panel"
         >
           <Brand />
         </Enlace>

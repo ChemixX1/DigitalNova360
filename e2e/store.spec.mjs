@@ -60,6 +60,7 @@ test("Portada, bienvenida, búsqueda, orden y favoritos", async ({ page }) => {
   await openPanel(page, "/panel/anuncios");
   await showWelcome(page, { enabled: true });
   await page.goto("/");
+  await expect(page).toHaveTitle("Digital Nova 360");
   const welcome = page.getByRole("dialog", { name: "Recarga y recibe más" });
   await expect(welcome).toBeVisible();
   // Los montos son los bonos que están en los ajustes
@@ -78,8 +79,10 @@ test("Portada, bienvenida, búsqueda, orden y favoritos", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.reload();
+  // Sin una cuenta abierta la recarga pasa antes por ingresar
   await welcome.getByRole("button", { name: "Recargar ahora" }).click();
-  await expect(page).toHaveURL(/billetera/);
+  await expect(page).toHaveURL(/\/ingresar\?volver=%2Fbilletera$/);
+  await page.goBack();
   await showWelcome(page, { enabled: false, repeat: "sesion" });
 
   await page.keyboard.press("Control+k");
@@ -162,7 +165,7 @@ test("Ingresar es una página aparte y al volver nada se pierde", async ({
   await page.getByRole("link", { name: "Ingresar para comprar" }).click();
   await expect(page).toHaveURL(/\/ingresar\?volver=/);
   await expect(
-    page.getByRole("img", { name: /^Digital Nova360/ }),
+    page.getByRole("img", { name: /^Digital Nova 360/ }),
   ).toBeVisible();
   await page.goBack();
   await expect(total).toHaveText("S/ 25.00");
@@ -267,8 +270,13 @@ test("En el celular el menú cubre la pantalla, cambia el tema y suelta el foco 
   const bar = page.locator(".top .nav");
   const menu = page.getByRole("navigation", { name: "Todas las secciones" });
   const toggle = page.locator(".menu-boton");
-  // El logo a la izquierda y al otro lado solo el tema, el carrito y el menú
+  // El logo a la izquierda y al otro lado solo el buscador, el carrito y el menú
   await expect(bar.locator(".icon:visible")).toHaveCount(3);
+  await bar.getByRole("button", { name: "Buscar productos" }).click();
+  await expect(
+    page.getByRole("combobox", { name: "Buscar productos" }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
   await expect(bar.locator(".signin")).toBeHidden();
   await expect(menu).toBeHidden();
   await toggle.click();
@@ -289,10 +297,16 @@ test("En el celular el menú cubre la pantalla, cambia el tema y suelta el foco 
   await expect(menu).toBeHidden();
   await expect(toggle).toBeFocused();
   await toggle.click();
-  await menu.getByRole("link", { name: "Revendedores" }).click();
-  await expect(page).toHaveURL(/\/revendedores$/);
+  await menu.getByRole("link", { name: "Comunidad" }).click();
+  await expect(page).toHaveURL(/\/comunidad$/);
   await expect(menu).toBeHidden();
   expect(await page.locator("main").evaluate((el) => el.inert)).toBe(false);
+  // Revender está en la barra de abajo y por eso el menú no lo repite
+  const below = page.getByRole("navigation", { name: "Menú inferior" });
+  const resell = below.getByRole("link", { name: "Revender" });
+  await resell.click();
+  await expect(page).toHaveURL(/\/revendedores$/);
+  await expect(resell).toHaveAttribute("aria-current", "page");
   // Al bajar la barra de arriba se esconde y con subir un poco vuelve
   const top = page.locator(".top");
   await page.mouse.wheel(0, 500);
@@ -300,10 +314,7 @@ test("En el celular el menú cubre la pantalla, cambia el tema y suelta el foco 
   await page.mouse.wheel(0, -60);
   await expect(top).toBeInViewport();
   // Sin una cuenta abierta, Perfil lleva de frente a ingresar y ahí no hay pie
-  await page
-    .getByRole("navigation", { name: "Menú inferior" })
-    .getByRole("link", { name: "Perfil" })
-    .click();
+  await below.getByRole("link", { name: "Perfil" }).click();
   await expect(page).toHaveURL(/\/ingresar\?volver=%2Fperfil$/);
   await expect(page.getByLabel("Correo")).toBeVisible();
   await expect(page.locator(".foot")).toBeHidden();

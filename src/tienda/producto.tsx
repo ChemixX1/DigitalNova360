@@ -5,7 +5,7 @@ import { Artwork, tonoDe } from "../ui/marca";
 import { Enlace, Nota } from "../ui/piezas";
 import { Compra } from "./compra";
 import { Entrega, Gusta, Sugerencias } from "./tarjetas";
-import { Check, ChevronRight } from "../ui/iconos";
+import { Check, ChevronRight, WhatsApp } from "../ui/iconos";
 
 export function Producto({ product: p }: { product: Product }) {
   const { data } = useShop();
@@ -67,6 +67,7 @@ export function Producto({ product: p }: { product: Product }) {
                 "Hola, tengo una duda sobre " + p.name,
               )}
             >
+              <WhatsApp />
               Preguntar por WhatsApp
             </Enlace>
           )}

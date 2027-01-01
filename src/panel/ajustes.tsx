@@ -11,7 +11,7 @@ import type { Ad, Supplier } from "../lib/tipos";
 import { Cartel, cartelDe, carteles, fotoDe, Franja } from "../ui/carteles";
 import { Campo, Enlace, Modal, Opcion, Tabla } from "../ui/piezas";
 import { Encabezado, fromDay, toDay, usePanel } from "./base";
-import { Message, Pencil, Plus } from "../ui/iconos";
+import { Pencil, Plus, WhatsApp } from "../ui/iconos";
 
 export function Proveedores() {
   const { d, act, busy } = usePanel();
@@ -50,7 +50,7 @@ export function Proveedores() {
                   aria-label={"Escribir a " + s.name}
                   href={whatsapp(s.phone, "Hola")}
                 >
-                  <Message />
+                  <WhatsApp />
                 </Enlace>
               )}
               <button

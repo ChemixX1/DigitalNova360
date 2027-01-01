@@ -3,7 +3,7 @@ import { cents, shortDate, soles, whatsapp } from "../lib/tienda";
 import type { Member } from "../lib/tipos";
 import { Campo, Dato, Enlace, Modal, Vacio, Tabla } from "../ui/piezas";
 import { Encabezado, usePanel } from "./base";
-import { Message } from "../ui/iconos";
+import { WhatsApp } from "../ui/iconos";
 import { Sliders } from "./iconos";
 
 function Ficha({ id, close }: { id: number; close: () => void }) {
@@ -115,7 +115,7 @@ const write = (m: Member) =>
       aria-label={"Escribir a " + m.name}
       href={whatsapp(m.phone, "Hola " + m.name)}
     >
-      <Message />
+      <WhatsApp />
     </Enlace>
   );
 

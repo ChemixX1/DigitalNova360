@@ -5,7 +5,7 @@ import type { Tono } from "./fondo";
 
 /** Logo del cliente con su nombre y, menos en la barra, su lema */
 export const Brand = ({ lema = true }: { lema?: boolean }) => (
-  <span className="brand" role="img" aria-label="Digital Nova360">
+  <span className="brand" role="img" aria-label="Digital Nova 360">
     <Signo />
     <span>
       <Nombre />
