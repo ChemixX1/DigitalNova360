@@ -47,10 +47,12 @@ const toast = (page, text) =>
 let bad = [];
 test.beforeEach(async ({ page }) => {
   bad = [];
-  // Ya la vio: solo tapa la portada en la prueba que la revisa
-  await page.addInitScript(() =>
-    sessionStorage.setItem("n360:modal:entrada:1", "1"),
-  );
+  await page.addInitScript(() => {
+    // Ya la vio: solo tapa la portada en la prueba que la revisa
+    sessionStorage.setItem("n360:modal:entrada:1", "1");
+    // La muestra sale sin combos ni cuentas para vender, y las pruebas compran
+    sessionStorage.setItem("n360:surtida", "1");
+  });
   page.on("pageerror", (e) => bad.push(e.message));
   page.on("console", (m) => m.type() === "error" && bad.push(m.text()));
 });

@@ -24,7 +24,14 @@ const { app, core, db } = setupApi({
   demo: true,
   adminKey: demoKey,
 });
-if (!datos) await seedDemo(core);
+if (!datos) {
+  await seedDemo(core);
+  // Se ve como la tienda de hoy: sin combos y agotado lo que aún no tiene cuentas. Las pruebas la piden surtida
+  if (!sessionStorage.getItem("n360:surtida"))
+    db.exec(
+      "UPDATE combos SET enabled=0; DELETE FROM profiles WHERE id NOT IN (SELECT profile FROM accesses WHERE profile IS NOT NULL)",
+    );
+}
 core.sweep();
 
 // Al volver a cargar la página se sigue donde se estaba
